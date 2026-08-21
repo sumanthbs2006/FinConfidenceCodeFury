@@ -9,7 +9,6 @@ import { HoldingsTable } from '../components/HoldingsTable';
 import { CsvUploadModal } from '../components/CsvUploadModal';
 import { LoadSampleDataButton } from '../components/LoadSampleDataButton';
 import { RiskMismatchBanner } from '../components/RiskMismatchBanner';
-import { InsightsCard } from '../components/InsightsCard';
 import { InsightsChatModal } from '../components/InsightsChatModal';
 import { LiveMarketTicker } from '../components/LiveMarketTicker';
 import {
@@ -307,11 +306,6 @@ export const Dashboard = () => {
             </div>
           </div>
         )}
-
-        {/* Executive AI Insights Card */}
-        <div className="mb-8">
-          <InsightsCard onOpenChat={() => setIsChatOpen(true)} />
-        </div>
 
         {/* Allocation & Cash Flow Charts Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
