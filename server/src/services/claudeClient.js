@@ -71,11 +71,62 @@ ${goalText}
  * Intelligent Grounded Financial Assistant Engine in Simple Plain Language
  */
 const generateIntelligentFinancialAnswer = (question, financialContext) => {
-  const q = question.toLowerCase();
+  const trimmed = question.trim().toLowerCase();
+  const cleanQ = trimmed.replace(/[^a-zA-Z0-9\s₹]/g, '');
   const { portfolio, cashFlow, goals, profile } = financialContext;
   const userProfile = profile.riskProfile || 'Balanced';
 
-  // Extract numerical amount from question
+  // 1. Natural Greetings & Introductions
+  const greetingWords = ['hello', 'hi', 'hey', 'good morning', 'good evening', 'good afternoon', 'namaste', 'howdy', 'yo', 'sup'];
+  if (greetingWords.includes(cleanQ) || cleanQ.startsWith('hello ') || cleanQ.startsWith('hi ') || cleanQ.startsWith('hey ')) {
+    return `👋 Hello! Great to meet you!
+
+I am your FinConfidence AI Financial Assistant. I can help you:
+• Analyze your portfolio risk and asset split (${userProfile} profile)
+• Suggest how to invest specific amounts (e.g. "I have ₹2,000, where should I invest?")
+• Check if you can afford to increase your monthly SIPs
+• Review your monthly expenses and savings surplus
+
+How can I help you with your investments today? 😊`;
+  }
+
+  // 2. Capabilities & Identity Queries
+  if (
+    cleanQ.includes('who are you') ||
+    cleanQ.includes('what can you do') ||
+    cleanQ.includes('help me') ||
+    cleanQ.includes('your name') ||
+    cleanQ === 'help'
+  ) {
+    return `🤖 I am your FinConfidence AI Advisor!
+
+Here are some helpful things you can ask me:
+1. 💡 "I have ₹2,000, which stock or mutual fund should I invest in?"
+2. 📈 "Can I afford to increase my monthly SIP by ₹5,000?"
+3. 🛡️ "Is my portfolio too risky for my ${userProfile} profile?"
+4. 💰 "How much emergency fund should I keep?"
+5. 🎯 "How can I reach my financial goals faster?"
+
+Feel free to ask any question about your investments or budget!`;
+  }
+
+  // 3. Gratitude & Goodbyes
+  if (
+    cleanQ.includes('thank you') ||
+    cleanQ.includes('thanks') ||
+    cleanQ.includes('awesome') ||
+    cleanQ.includes('great') ||
+    cleanQ === 'ok' ||
+    cleanQ === 'okay' ||
+    cleanQ === 'got it' ||
+    cleanQ === 'cool' ||
+    cleanQ === 'bye' ||
+    cleanQ.includes('goodbye')
+  ) {
+    return `You're very welcome! Feel free to ask anytime you want to check your portfolio, calculate an SIP, or plan a new investment goal. Happy investing! 🚀`;
+  }
+
+  // Extract numerical amount from question (e.g. ₹2000, 5000, 50k, 1 lakh)
   const amountMatch = question.match(/₹?\s*(\d+[\d,]*(\.\d+)?)\s*(k|lakh|thousand|rupees|rs)?/i);
   let parsedAmount = null;
   if (amountMatch) {
@@ -86,15 +137,17 @@ const generateIntelligentFinancialAnswer = (question, financialContext) => {
     parsedAmount = num;
   }
 
-  // 1. Stock / Mutual Fund / "I have ₹2000, which stock to invest"
+  // 4. Stock / Mutual Fund / "I have ₹2000, which stock to invest"
   if (
-    q.includes('stock') ||
-    q.includes('mutual fund') ||
-    q.includes('invest on') ||
-    q.includes('invest in') ||
-    q.includes('which share') ||
-    q.includes('where should i invest') ||
-    q.includes('where to invest')
+    cleanQ.includes('stock') ||
+    cleanQ.includes('mutual fund') ||
+    cleanQ.includes('invest on') ||
+    cleanQ.includes('invest in') ||
+    cleanQ.includes('which share') ||
+    cleanQ.includes('where should i invest') ||
+    cleanQ.includes('where to invest') ||
+    cleanQ.includes('crypto') ||
+    cleanQ.includes('gold')
   ) {
     const amtStr = parsedAmount ? `₹${parsedAmount.toLocaleString('en-IN')}` : 'your money';
 
@@ -129,8 +182,8 @@ Based on your ${userProfile} risk profile, here is a balanced way to split ${amt
 You can try adding these holdings in the Wealth Office to see your simulated growth!`;
   }
 
-  // 2. SIP Increase & Affordability Query
-  if (q.includes('afford') || q.includes('increase') || q.includes('sip') || q.includes('monthly')) {
+  // 5. SIP Increase & Affordability Query
+  if (cleanQ.includes('afford') || cleanQ.includes('increase') || cleanQ.includes('sip') || cleanQ.includes('monthly')) {
     const isZeroData = cashFlow.avgMonthlyInflow === 0 && cashFlow.avgMonthlyOutflow === 0;
     const requestedSip = parsedAmount || 5000;
     const sipStr = `₹${requestedSip.toLocaleString('en-IN')}`;
@@ -182,8 +235,8 @@ Adding ${sipStr} would leave you with a monthly deficit of ₹${Math.abs(remaini
     }
   }
 
-  // 3. Risk & Safety Queries
-  if (q.includes('risk') || q.includes('safe') || q.includes('aggressive') || q.includes('balanced') || q.includes('conservative')) {
+  // 6. Risk & Safety Queries
+  if (cleanQ.includes('risk') || cleanQ.includes('safe') || cleanQ.includes('aggressive') || cleanQ.includes('balanced') || cleanQ.includes('conservative')) {
     const { equityPercent, debtPercent, goldPercent, mismatchMessage } = portfolio;
     return `🛡️ Risk & Safety Analysis
 
@@ -201,17 +254,18 @@ ${
 }`;
   }
 
-  // 4. General Advice
-  return `🧭 Financial Summary & Next Steps
+  // 7. General Financial Advice
+  return `🧭 Financial Guidance for your ${userProfile} Profile
 
-• Total Net Worth: ₹${(portfolio.totalNetWorth || 0).toLocaleString('en-IN')}
-• Risk Profile: ${userProfile}
-• Monthly Savings: ₹${(cashFlow.avgMonthlySurplus || 0).toLocaleString('en-IN')}
+• Current Net Worth: ₹${(portfolio.totalNetWorth || 0).toLocaleString('en-IN')}
+• Monthly Surplus: ₹${(cashFlow.avgMonthlySurplus || 0).toLocaleString('en-IN')}
 
 Helpful Tips:
 1. Set a clear goal in the Goals tab (like retirement or emergency fund).
 2. Invest regularly through monthly SIPs rather than trying to time the market.
-3. Keep 6 months of expenses in a liquid fund for emergencies.`;
+3. Keep 6 months of expenses in a liquid fund for emergencies.
+
+Ask me anything specific like "How should I invest ₹5,000?" or "Can I increase my SIP?"!`;
 };
 
 /**
@@ -276,6 +330,7 @@ export const answerFinancialQuestion = async ({ question, financialContext, chat
 
 You are in interactive Q&A mode.
 IMPORTANT FORMATTING RULE:
+- If the user says "hello", "hi", "hey", or introduces themselves, greet them warmly and explain what you can do.
 - Write in simple, clear, conversational language.
 - DO NOT use dense markdown syntax like ### headers or asterisks around every word.
 - Use natural paragraphs, bullet points (•), clean line breaks, and friendly emojis (💡, 📊, 🎯, ⚠️, ✅).
