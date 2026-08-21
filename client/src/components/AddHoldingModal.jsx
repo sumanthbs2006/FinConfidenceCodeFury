@@ -9,6 +9,7 @@ import {
   TrendingUp,
   AlertCircle,
   HelpCircle,
+  Sparkles,
 } from 'lucide-react';
 
 const ASSET_TYPES = [
@@ -31,14 +32,67 @@ const CATEGORIES = [
   'General',
 ];
 
+const POPULAR_PRESETS = [
+  {
+    label: 'Tata Motors',
+    icon: '🚗',
+    name: 'Tata Motors Passenger Vehicles Ltd.',
+    type: 'stock',
+    category: 'Mid Cap',
+    units: 45,
+    investedAmount: 32760,
+    currentValue: 48834,
+  },
+  {
+    label: 'Parag Parikh Flexi Cap',
+    icon: '🌿',
+    name: 'Parag Parikh Flexi Cap Fund - Direct Growth',
+    type: 'equity_mf',
+    category: 'Flexi Cap',
+    units: 2400,
+    investedAmount: 150000,
+    currentValue: 197160,
+  },
+  {
+    label: 'HDFC Bank',
+    icon: '🏦',
+    name: 'HDFC Bank Ltd.',
+    type: 'stock',
+    category: 'Large Cap',
+    units: 80,
+    investedAmount: 134400,
+    currentValue: 131368,
+  },
+  {
+    label: 'Gold (SGB)',
+    icon: '🪙',
+    name: 'Sovereign Gold Bond 2.5% (SGB 2028 IV)',
+    type: 'gold',
+    category: 'Gold',
+    units: 10,
+    investedAmount: 58000,
+    currentValue: 71200,
+  },
+  {
+    label: 'UTI Nifty 50',
+    icon: '📈',
+    name: 'UTI Nifty 50 Index Fund - Direct Plan',
+    type: 'equity_mf',
+    category: 'Large Cap',
+    units: 750,
+    investedAmount: 100000,
+    currentValue: 129675,
+  },
+];
+
 export const AddHoldingModal = ({ isOpen, onClose, onSuccess }) => {
   const [step, setStep] = useState(1); // 1: Form, 2: Reality Check Nudge
-  const [name, setName] = useState('');
+  const [name, setName] = useState('Tata Motors Passenger Vehicles Ltd.');
   const [type, setType] = useState('stock');
-  const [category, setCategory] = useState('Large Cap');
-  const [units, setUnits] = useState(10);
-  const [investedAmount, setInvestedAmount] = useState(50000);
-  const [currentValue, setCurrentValue] = useState(58000);
+  const [category, setCategory] = useState('Mid Cap');
+  const [units, setUnits] = useState(45);
+  const [investedAmount, setInvestedAmount] = useState(32760);
+  const [currentValue, setCurrentValue] = useState(48834);
 
   const [benchmarkData, setBenchmarkData] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -46,6 +100,16 @@ export const AddHoldingModal = ({ isOpen, onClose, onSuccess }) => {
   const [error, setError] = useState('');
 
   if (!isOpen) return null;
+
+  const handleApplyPreset = (preset) => {
+    setName(preset.name);
+    setType(preset.type);
+    setCategory(preset.category);
+    setUnits(preset.units);
+    setInvestedAmount(preset.investedAmount);
+    setCurrentValue(preset.currentValue);
+    setError('');
+  };
 
   const handleNextToRealityCheck = async (e) => {
     e.preventDefault();
@@ -109,12 +173,12 @@ export const AddHoldingModal = ({ isOpen, onClose, onSuccess }) => {
 
   const handleResetAndClose = () => {
     setStep(1);
-    setName('');
+    setName('Tata Motors Passenger Vehicles Ltd.');
     setType('stock');
-    setCategory('Large Cap');
-    setUnits(10);
-    setInvestedAmount(50000);
-    setCurrentValue(58000);
+    setCategory('Mid Cap');
+    setUnits(45);
+    setInvestedAmount(32760);
+    setCurrentValue(48834);
     setError('');
     setBenchmarkData(null);
     onClose();
@@ -143,6 +207,27 @@ export const AddHoldingModal = ({ isOpen, onClose, onSuccess }) => {
                 <p className="text-xs text-slate-400">
                   Manually record a stock, mutual fund, debt, or gold asset
                 </p>
+              </div>
+            </div>
+
+            {/* Quick Presets Bar */}
+            <div className="mb-4">
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-2 font-medium">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Quick Fill Indian Presets:</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {POPULAR_PRESETS.map((p, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleApplyPreset(p)}
+                    className="px-2.5 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700 text-[11px] transition-all flex items-center gap-1.5"
+                  >
+                    <span>{p.icon}</span>
+                    <span>{p.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -273,7 +358,7 @@ export const AddHoldingModal = ({ isOpen, onClose, onSuccess }) => {
                   {checkingReality ? (
                     <>
                       <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                      <span>Checking Risk Benchmarks...</span>
+                      <span>Checking Risk...</span>
                     </>
                   ) : (
                     <>
@@ -287,14 +372,56 @@ export const AddHoldingModal = ({ isOpen, onClose, onSuccess }) => {
           </div>
         )}
 
-        {/* Step 2: Reality Check Anti-Hype Nudge */}
+        {/* Step 2: Reality Check Nudge */}
         {step === 2 && benchmarkData && (
-          <RealityCheckNote
-            benchmarkData={benchmarkData}
-            onConfirm={handleFinalConfirm}
-            onBack={() => setStep(1)}
-            submitting={submitting}
-          />
+          <div className="space-y-6">
+            <RealityCheckNote
+              holdingData={{
+                name,
+                type,
+                category,
+                investedAmount: Number(investedAmount),
+                currentValue: Number(currentValue),
+              }}
+              benchmarkData={benchmarkData}
+            />
+
+            {error && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between pt-4 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+              >
+                Back to Edit
+              </button>
+
+              <button
+                type="button"
+                onClick={handleFinalConfirm}
+                disabled={submitting}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all disabled:opacity-50"
+              >
+                {submitting ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                    <span>Adding to Portfolio...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Confirm & Add to Portfolio</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </div>
