@@ -431,8 +431,8 @@ export const AddHoldingModal = ({
                   </label>
                   <input
                     type="number"
-                    min="1"
-                    step="100"
+                    min="0"
+                    step="any"
                     required
                     value={investedAmount}
                     onChange={(e) => handleInvestedAmountChange(e.target.value)}
@@ -449,8 +449,8 @@ export const AddHoldingModal = ({
                   </label>
                   <input
                     type="number"
-                    min="1"
-                    step="100"
+                    min="0"
+                    step="any"
                     required
                     value={currentValue}
                     onChange={(e) => setCurrentValue(e.target.value)}

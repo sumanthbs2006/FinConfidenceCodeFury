@@ -218,8 +218,8 @@ export const AddGoalModal = ({ isOpen, onClose, onSuccess, initialGoal = null })
               </label>
               <input
                 type="number"
-                min="1000"
-                step="5000"
+                min="0"
+                step="any"
                 required
                 value={targetAmount}
                 onChange={(e) => setTargetAmount(e.target.value)}
@@ -264,7 +264,7 @@ export const AddGoalModal = ({ isOpen, onClose, onSuccess, initialGoal = null })
             <input
               type="number"
               min="0"
-              step="5000"
+              step="any"
               value={currentAllocated}
               onChange={(e) => setCurrentAllocated(e.target.value)}
               className="w-full px-4 py-2.5 text-xs font-mono bg-slate-900/80 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-emerald-500/50"
