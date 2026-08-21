@@ -438,6 +438,9 @@ router.post('/reality-check', verifyAuth, (req, res) => {
       type: type || 'stock',
       ...benchmark,
     },
+  });
+});
+
 // POST /api/portfolio/cashflow/update - Update user monthly income & expenditure and populate transactions
 const cashFlowSchema = z.object({
   monthlyIncome: z.coerce.number().min(0, 'Monthly income must be positive'),
