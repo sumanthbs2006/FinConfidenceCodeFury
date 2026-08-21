@@ -2,7 +2,8 @@ import express from 'express';
 import { z } from 'zod';
 import bcrypt from 'bcrypt';
 import { verifyAuth } from '../middleware/verifyAuth.js';
-import { DBUser as User } from '../models/dbAdapter.js';
+import { DBUser as User, DBHolding as Holding, DBTransaction as Transaction, DBGoal as Goal } from '../models/dbAdapter.js';
+import { getSampleHoldings, getSampleTransactions } from '../data/samplePortfolio.js';
 
 const router = express.Router();
 const saltRounds = 10;
@@ -24,7 +25,47 @@ const syncUserSchema = z.object({
   googleId: z.string().optional(),
 });
 
-// POST /api/auth/register - Secure, Injection-Proof Email & Password Sign Up
+// Helper to pre-seed Demo Investor Account
+const seedDemoAccountData = async (demoUid) => {
+  try {
+    const existingHoldings = await Holding.find({ uid: demoUid });
+    if (!existingHoldings || existingHoldings.length === 0) {
+      await Holding.insertMany(getSampleHoldings(demoUid));
+      await Transaction.insertMany(getSampleTransactions(demoUid));
+
+      // Add 2 default goals for demo experience
+      const existingGoals = await Goal.find({ uid: demoUid });
+      if (!existingGoals || existingGoals.length === 0) {
+        await Goal.create({
+          uid: demoUid,
+          name: 'Retirement Corpus (Financial Freedom)',
+          targetAmount: 25000000, // ₹2.5 Crore
+          targetDate: new Date(Date.now() + 15 * 365 * 24 * 60 * 60 * 1000),
+          category: 'Retirement',
+          currentSavings: 850000,
+          expectedReturnRate: 12.0,
+          requiredMonthlySip: 36800,
+        });
+
+        await Goal.create({
+          uid: demoUid,
+          name: 'House Down Payment',
+          targetAmount: 3000000, // ₹30 Lakh
+          targetDate: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000),
+          category: 'Real Estate',
+          currentSavings: 450000,
+          expectedReturnRate: 10.0,
+          requiredMonthlySip: 28400,
+        });
+      }
+      console.log(`[Auth] Pre-seeded Demo Investor account with realistic Indian portfolio and goals.`);
+    }
+  } catch (err) {
+    console.error('Error pre-seeding demo account:', err);
+  }
+};
+
+// POST /api/auth/register - Secure, Injection-Proof Email & Password Sign Up (STARTS AT ZERO)
 router.post('/register', async (req, res, next) => {
   try {
     const parseResult = registerSchema.safeParse(req.body);
@@ -50,16 +91,19 @@ router.post('/register', async (req, res, next) => {
     const uid = `user_${Date.now()}_${Math.random().toString(36).substr(2, 8)}`;
     const finalName = displayName || email.split('@')[0];
 
+    // New user starts with clean slate: riskProfile null, 0 holdings, 0 transactions
     const newUser = await User.create({
       uid,
       email,
       password: hashedPassword,
       displayName: finalName,
       authProvider: 'local',
+      riskProfile: null,
+      riskScore: null,
       createdAt: new Date(),
     });
 
-    console.log(`[Auth] Registered new email user: ${email} (${uid})`);
+    console.log(`[Auth] Registered new user with clean slate (0 holdings): ${email} (${uid})`);
 
     return res.status(201).json({
       success: true,
@@ -70,6 +114,8 @@ router.post('/register', async (req, res, next) => {
         email: newUser.email,
         displayName: newUser.displayName,
         authProvider: newUser.authProvider,
+        riskProfile: null,
+        riskScore: null,
         createdAt: newUser.createdAt,
       },
       token: `demo_token_${newUser.uid}`,
@@ -133,7 +179,7 @@ router.post('/login', async (req, res, next) => {
   }
 });
 
-// POST /api/auth/sync - Idempotent Google OAuth user synchronization on sign-in
+// POST /api/auth/sync - User synchronization on sign-in
 router.post('/sync', verifyAuth, async (req, res, next) => {
   try {
     const parseResult = syncUserSchema.safeParse(req.body);
@@ -147,7 +193,8 @@ router.post('/sync', verifyAuth, async (req, res, next) => {
     const { uid, email, name: tokenName, picture: tokenPicture } = req.user;
     const { displayName, photoURL, googleId } = parseResult.data;
 
-    const finalDisplayName = displayName || tokenName || email?.split('@')[0] || 'Investor';
+    const isDemoAccount = uid === 'demo_user_123';
+    const finalDisplayName = displayName || tokenName || (isDemoAccount ? 'Chirag (Demo Investor)' : email?.split('@')[0] || 'Investor');
     const finalPhotoURL = photoURL || tokenPicture || '';
 
     // Upsert user in database
@@ -160,28 +207,17 @@ router.post('/sync', verifyAuth, async (req, res, next) => {
         displayName: finalDisplayName,
         photoURL: finalPhotoURL,
         googleId: googleId || null,
-        authProvider: googleId || tokenPicture ? 'google' : 'demo',
-        riskProfile: null,
+        authProvider: googleId || tokenPicture ? 'google' : isDemoAccount ? 'demo' : 'local',
+        riskProfile: isDemoAccount ? 'Balanced' : null,
+        riskScore: isDemoAccount ? 68 : null,
         createdAt: new Date(),
       });
-      console.log(`[Auth] New OAuth user synchronized: ${user.email} (${uid})`);
-    } else {
-      let updated = false;
-      if (finalDisplayName && user.displayName !== finalDisplayName) {
-        user.displayName = finalDisplayName;
-        updated = true;
-      }
-      if (finalPhotoURL && user.photoURL !== finalPhotoURL) {
-        user.photoURL = finalPhotoURL;
-        updated = true;
-      }
-      if (googleId && user.googleId !== googleId) {
-        user.googleId = googleId;
-        updated = true;
-      }
-      if (updated && user.save) {
-        await user.save();
-      }
+      console.log(`[Auth] New user synchronized: ${user.email} (${uid})`);
+    }
+
+    // If demo account, ensure pre-seeded sample data is loaded
+    if (isDemoAccount) {
+      await seedDemoAccountData(uid);
     }
 
     return res.status(200).json({
@@ -193,6 +229,7 @@ router.post('/sync', verifyAuth, async (req, res, next) => {
         displayName: user.displayName,
         photoURL: user.photoURL,
         riskProfile: user.riskProfile,
+        riskScore: user.riskScore,
         createdAt: user.createdAt,
       },
     });
