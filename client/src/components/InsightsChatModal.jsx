@@ -118,7 +118,7 @@ export const InsightsChatModal = ({ isOpen, onClose }) => {
                 </div>
 
                 <div
-                  className={`p-3.5 rounded-2xl max-w-[85%] leading-relaxed ${
+                  className={`p-3.5 rounded-2xl max-w-[88%] leading-relaxed whitespace-pre-line font-sans ${
                     isUser
                       ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-100 rounded-tr-none'
                       : 'bg-slate-900/90 border border-slate-800 text-slate-200 rounded-tl-none shadow-md'
@@ -126,6 +126,7 @@ export const InsightsChatModal = ({ isOpen, onClose }) => {
                 >
                   {m.text}
                 </div>
+
               </div>
             );
           })}

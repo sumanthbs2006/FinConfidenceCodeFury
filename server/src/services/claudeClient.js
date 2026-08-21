@@ -15,7 +15,7 @@ const getAnthropicClient = () => {
 };
 
 /**
- * Heuristic fallback generator for Executive Summary Report
+ * Clean, Human-Friendly Executive Summary (No confusing symbols, clear spacing & emojis)
  */
 const generateHeuristicInsight = (context) => {
   const { portfolio, profile, cashFlow, goals } = context;
@@ -25,62 +25,57 @@ const generateHeuristicInsight = (context) => {
   const pnlSign = portfolio.totalGainLoss >= 0 ? '+' : '';
   const pnlStr = `${pnlSign}₹${(portfolio.totalGainLoss || 0).toLocaleString('en-IN')} (${pnlSign}${portfolio.totalGainPercent}%)`;
 
-  let riskSection = '';
+  let riskText = '';
   if (portfolio.mismatch) {
-    riskSection = `⚠️ **Risk Allocation Mismatch**: ${portfolio.mismatchMessage}`;
+    riskText = `⚠️ Risk Alert: ${portfolio.mismatchMessage}`;
   } else {
-    riskSection = `✅ **Risk Alignment**: Your asset allocation (${portfolio.equityPercent}% Equity, ${portfolio.debtPercent}% Debt, ${portfolio.goldPercent}% Gold) aligns with your **${profile.riskProfile || 'Balanced'}** profile.`;
+    riskText = `✅ Risk Alignment: Your current mix of ${portfolio.equityPercent}% Equity, ${portfolio.debtPercent}% Debt, and ${portfolio.goldPercent}% Gold matches your ${profile.riskProfile || 'Balanced'} risk profile nicely.`;
   }
 
-  let goalSection = '';
+  let goalText = '';
   if (goals.totalGoals > 0) {
     if (goals.surplusAfterSips >= 0) {
-      goalSection = `🎯 **Goal Health**: You have **${goals.totalGoals} active goals** requiring a combined SIP of **₹${goals.totalCommittedGoalSip.toLocaleString('en-IN')}/month**. Your average monthly savings surplus (**₹${cashFlow.avgMonthlySurplus.toLocaleString('en-IN')}**) comfortably covers this commitment with **₹${goals.surplusAfterSips.toLocaleString('en-IN')}** buffer left over.`;
+      goalText = `🎯 Goal Status: You have ${goals.totalGoals} active goals needing ₹${goals.totalCommittedGoalSip.toLocaleString('en-IN')} per month. Your monthly savings surplus of ₹${cashFlow.avgMonthlySurplus.toLocaleString('en-IN')} easily covers this with ₹${goals.surplusAfterSips.toLocaleString('en-IN')} to spare.`;
     } else {
-      goalSection = `⚠️ **Goal Health Warning**: Your active goals demand **₹${goals.totalCommittedGoalSip.toLocaleString('en-IN')}/month** in SIPs, but your current monthly surplus is **₹${cashFlow.avgMonthlySurplus.toLocaleString('en-IN')}**, creating a monthly shortfall of **₹${Math.abs(goals.surplusAfterSips).toLocaleString('en-IN')}**.`;
+      goalText = `⚠️ Goal Shortfall: Your goals require ₹${goals.totalCommittedGoalSip.toLocaleString('en-IN')} per month, but your savings surplus is ₹${cashFlow.avgMonthlySurplus.toLocaleString('en-IN')}. You have a monthly shortfall of ₹${Math.abs(goals.surplusAfterSips).toLocaleString('en-IN')}.`;
     }
   } else {
-    goalSection = `🎯 **Goal Health**: You have not configured active financial goals yet. Head to the **Goals** tab to calibrate target milestones (e.g. Retirement, House, Emergency Fund).`;
+    goalText = `🎯 Goals: You have not set any goals yet. Setting a goal in the Goals tab will help you track future milestones like retirement or buying a home.`;
   }
 
-  return `### 📊 Executive Wealth Summary
-Your total portfolio across mutual funds, equities, debt, and gold stands at **${netWorthStr}** against an invested principal of **${investedStr}**, reflecting total returns of **${pnlStr}**.
+  return `📊 Portfolio Overview
 
----
+Your total wealth is ${netWorthStr} compared to your invested amount of ${investedStr}. Your overall return is ${pnlStr}.
 
-### 🛡️ Risk & Allocation Breakdown
-- **Equity & Growth**: ${portfolio.equityPercent}%
-- **Fixed Income & Debt**: ${portfolio.debtPercent}%
-- **Gold & Inflation Hedges**: ${portfolio.goldPercent}%
+🛡️ Asset Breakdown
+• Stocks & Equity Funds: ${portfolio.equityPercent}%
+• Debt & Fixed Income: ${portfolio.debtPercent}%
+• Gold & Commodities: ${portfolio.goldPercent}%
 
-${riskSection}
+${riskText}
 
----
+💰 Monthly Cash Flow
+• Average Monthly Income: ₹${cashFlow.avgMonthlyInflow.toLocaleString('en-IN')}
+• Average Monthly Spending: ₹${cashFlow.avgMonthlyOutflow.toLocaleString('en-IN')}
+• Net Monthly Savings: ₹${cashFlow.avgMonthlySurplus.toLocaleString('en-IN')}
 
-### 💰 Cash Flow & Goal Trajectory
-- **Average Monthly Inflow (Income)**: ₹${cashFlow.avgMonthlyInflow.toLocaleString('en-IN')}
-- **Average Monthly Outflows (Spend & Living)**: ₹${cashFlow.avgMonthlyOutflow.toLocaleString('en-IN')}
-- **Net Monthly Savings Buffer**: ₹${cashFlow.avgMonthlySurplus.toLocaleString('en-IN')}
+${goalText}
 
-${goalSection}
-
----
-
-### 💡 High-Impact Action Steps
-1. **Maintain Rebalancing Discipline**: Redirect high-performing equity profits periodically into debt/liquid funds to protect capital.
-2. **Automate Goal SIPs**: Schedule auto-debit dates immediately following monthly salary credits.
-3. **Emergency Fund Buffer**: Keep 6 months of living expenses in liquid debt funds or fixed deposits before taking high-risk bets.`;
+💡 3 Simple Next Steps
+1. Rebalance gains from fast-growing stocks into safer debt or gold funds.
+2. Automate your monthly SIP auto-debit right after payday.
+3. Keep at least 6 months of living expenses in an emergency fund.`;
 };
 
 /**
- * Intelligent Grounded Financial Assistant Engine
+ * Intelligent Grounded Financial Assistant Engine in Simple Plain Language
  */
 const generateIntelligentFinancialAnswer = (question, financialContext) => {
   const q = question.toLowerCase();
   const { portfolio, cashFlow, goals, profile } = financialContext;
   const userProfile = profile.riskProfile || 'Balanced';
 
-  // Extract any numerical rupee values from user question (e.g. "2000", "5000", "50k")
+  // Extract numerical amount from question
   const amountMatch = question.match(/₹?\s*(\d+[\d,]*(\.\d+)?)\s*(k|lakh|thousand|rupees|rs)?/i);
   let parsedAmount = null;
   if (amountMatch) {
@@ -91,7 +86,7 @@ const generateIntelligentFinancialAnswer = (question, financialContext) => {
     parsedAmount = num;
   }
 
-  // 1. Specific Stock / Mutual Fund / "Which stock to invest in with ₹X" Query
+  // 1. Stock / Mutual Fund / "I have ₹2000, which stock to invest"
   if (
     q.includes('stock') ||
     q.includes('mutual fund') ||
@@ -101,107 +96,122 @@ const generateIntelligentFinancialAnswer = (question, financialContext) => {
     q.includes('where should i invest') ||
     q.includes('where to invest')
   ) {
-    const amtStr = parsedAmount ? `₹${parsedAmount.toLocaleString('en-IN')}` : 'your capital';
+    const amtStr = parsedAmount ? `₹${parsedAmount.toLocaleString('en-IN')}` : 'your money';
 
     if (parsedAmount && parsedAmount <= 5000) {
-      return `### 💡 How to Invest ${amtStr} Wisely (${userProfile} Profile)
+      return `💡 How to invest ${amtStr} (${userProfile} Profile)
 
-With **${amtStr}**, picking individual stocks carries high company-specific risk (e.g., buying just 1 single stock exposes all your capital to one company's bad quarter). Here is the highest-conviction strategy:
+If you have ${amtStr}, putting all of it into just 1 single stock is risky because if that one company drops, you lose money. Here are the best ways to grow it:
 
-1. **Option A (Recommended): Low-Cost Nifty 50 Index Fund (SIP / Lumpsum)**
-   - **Why**: An index fund like *UTI Nifty 50* or *Navi Nifty 50 Index Fund* spreads your ${amtStr} across India's top 50 companies (Reliance, HDFC Bank, TCS, Infosys, Tata Motors, L&T).
-   - **Minimum Investment**: Starting at just **₹100 to ₹500**.
-   - **Expected Return**: Historically 12% – 14% CAGR over 5+ years.
+Option 1: Low-Cost Nifty 50 Index Fund (Best Choice ⭐)
+Instead of picking 1 company, a Nifty 50 Index Fund (like UTI Nifty 50 or Navi Nifty 50) invests your ${amtStr} across India's top 50 biggest companies (Tata, Reliance, HDFC, Infosys, ITC). You can start with as little as ₹500.
 
-2. **Option B: Flexi-Cap Mutual Fund**
-   - *Parag Parikh Flexi Cap Fund* or *HDFC Flexi Cap Fund* gives professional fund manager diversification across large, mid, and international caps.
+Option 2: Flexi Cap Fund
+Funds like Parag Parikh Flexi Cap give you ready-made diversification managed by experts.
 
-3. **Option C: Direct Bluechip Equities (If you want direct shares)**
-   - If you want direct equity ownership, look at established bluechips with prices under ${amtStr}:
-     - **Tata Motors** (~₹1,085/share — Automotive & EV leader)
-     - **HDFC Bank** (~₹1,640/share — India's largest private bank)
-     - **Infosys** (~₹1,875/share — Global IT giant)
+Option 3: Quality Large-Cap Stocks (If you want direct shares)
+If you specifically want individual shares under ${amtStr}:
+• Tata Motors (around ₹1,085 per share)
+• HDFC Bank (around ₹1,640 per share)
+• Infosys (around ₹1,875 per share)
 
-> ⚠️ **Anti-Hype Tip**: Avoid chasing penny stocks or social media tips. Consistent ₹${parsedAmount ? parsedAmount.toLocaleString('en-IN') : '2,000'}/month SIP compounding at 12% turns into **₹20 Lakhs in 15 years**!`;
+📌 Tip: Starting a regular monthly SIP of ${amtStr} at 12% annual return can grow into over ₹20 Lakhs in 15 years!`;
     }
 
-    return `### 💡 Investment Strategy for ${amtStr} (${userProfile} Profile)
+    return `💡 Investment Strategy for ${amtStr} (${userProfile} Profile)
 
-Based on your calibrated **${userProfile}** risk tolerance:
+Based on your ${userProfile} risk profile, here is a balanced way to split ${amtStr}:
 
-1. **Core Portfolio (70%)**: Allocate to a broad-market **Nifty 50 Index Fund** or **Flexi Cap Fund** (e.g. Parag Parikh Flexi Cap).
-2. **Growth / Equities (20%)**: Direct bluechip leaders (e.g. Reliance, Tata Motors, ICICI Bank, L&T) or Mid/Small Cap funds (e.g. Quant Small Cap).
-3. **Safety / Debt Buffer (10%)**: Liquid funds or Sovereign Gold Bonds (SGB) to hedge market drawdowns.
+1. Core Growth (70%): Invest in a broad Nifty 50 Index Fund or Flexi Cap Mutual Fund for steady long-term compounding.
+2. Individual Leaders (20%): Bluechip companies like Reliance, Tata Motors, or ICICI Bank.
+3. Safety Buffer (10%): Liquid funds or Sovereign Gold Bonds (SGB) to protect against market drops.
 
-> 📊 You can test this in the dashboard by adding a holding or calculating the compound trajectory in the **Goals** tab!`;
+You can try adding these holdings in the Wealth Office to see your simulated growth!`;
   }
 
   // 2. SIP Increase & Affordability Query
   if (q.includes('afford') || q.includes('increase') || q.includes('sip') || q.includes('monthly')) {
     const isZeroData = cashFlow.avgMonthlyInflow === 0 && cashFlow.avgMonthlyOutflow === 0;
+    const requestedSip = parsedAmount || 5000;
+    const sipStr = `₹${requestedSip.toLocaleString('en-IN')}`;
 
     if (isZeroData) {
-      const sipAmt = parsedAmount ? `₹${parsedAmount.toLocaleString('en-IN')}` : '₹5,000';
-      return `### 📈 SIP Affordability Analysis
+      return `📈 SIP Affordability Check
 
-You haven't imported monthly transaction cash flows yet, but here is the standard **50-30-20 Wealth Rule** for affordability:
+You have not added your monthly income and expenses yet, but here is a simple guideline:
 
-- **Needs (50%)**: Rent, groceries, bills.
-- **Wants (30%)**: Dining, travel, entertainment.
-- **Investments & Savings (20%)**: Long-term SIPs.
+Follow the 50-30-20 Rule:
+• 50% for Needs (Rent, food, bills)
+• 30% for Wants (Dining, shopping, movies)
+• 20% for Savings & Investments (SIPs)
 
-To comfortably afford a **${sipAmt}/month SIP**, you should have a net monthly savings surplus of at least ${sipAmt} after fixed living expenses. 
+To comfortably afford a ${sipStr} monthly SIP, you ideally need a monthly salary of ₹25,000 or more with at least ${sipStr} left over after your living expenses.
 
-👉 **Action**: Head over to the **Spend Analysis** tab or **Wealth Office** to upload your transactions or click **"Load Realistic Indian Portfolio"** to see dynamic surplus calculations in action!`;
+👉 Tip: You can click "Load Realistic Indian Portfolio" on the dashboard to test with simulated salary and expense data!`;
     }
 
     const surplus = cashFlow.avgMonthlySurplus;
-    const isAffordable = parsedAmount ? surplus >= parsedAmount : surplus > 0;
+    const committedSips = goals.totalCommittedGoalSip;
+    const remainingBuffer = surplus - committedSips;
+    const canAfford = remainingBuffer >= requestedSip;
 
-    return `### 💰 Monthly SIP Feasibility Check
+    if (canAfford) {
+      return `✅ Yes, you can afford to increase your SIP by ${sipStr} per month!
 
-- **Average Monthly Income**: ₹${cashFlow.avgMonthlyInflow.toLocaleString('en-IN')}
-- **Average Monthly Spend**: ₹${cashFlow.avgMonthlyOutflow.toLocaleString('en-IN')}
-- **Current Monthly Free Surplus**: **₹${surplus.toLocaleString('en-IN')}**
-- **Committed Goal SIPs**: ₹${goals.totalCommittedGoalSip.toLocaleString('en-IN')}/mo across ${goals.totalGoals} active goals.
-- **Uncommitted Free Buffer**: **₹${goals.surplusAfterSips.toLocaleString('en-IN')}**
+Here is your cash flow breakdown:
+• Monthly Income: ₹${cashFlow.avgMonthlyInflow.toLocaleString('en-IN')}
+• Monthly Expenses: ₹${cashFlow.avgMonthlyOutflow.toLocaleString('en-IN')}
+• Monthly Savings Surplus: ₹${surplus.toLocaleString('en-IN')}
+• Already Committed to Goals: ₹${committedSips.toLocaleString('en-IN')} per month
+• Free Uncommitted Cash: ₹${remainingBuffer.toLocaleString('en-IN')}
 
-${
-  isAffordable
-    ? `✅ **Yes, you can comfortably afford this commitment!** Your current monthly surplus of ₹${surplus.toLocaleString('en-IN')} has enough breathing room to support this without stressing your living budget.`
-    : `⚠️ **Caution**: Your current recorded surplus (₹${surplus.toLocaleString('en-IN')}) would be strained by this increase. Consider reviewing your top spend categories in **Spend Analysis** to optimize non-essential expenses first.`
-}`;
+After adding ${sipStr}, you will still have a safe monthly buffer of ₹${(remainingBuffer - requestedSip).toLocaleString('en-IN')}.`;
+    } else {
+      return `⚠️ Be Careful: Increasing your SIP by ${sipStr} might strain your monthly budget.
+
+Here is why:
+• Monthly Income: ₹${cashFlow.avgMonthlyInflow.toLocaleString('en-IN')}
+• Monthly Expenses: ₹${cashFlow.avgMonthlyOutflow.toLocaleString('en-IN')}
+• Total Monthly Surplus: ₹${surplus.toLocaleString('en-IN')}
+• Already Committed to Goals: ₹${committedSips.toLocaleString('en-IN')} per month
+• Remaining Free Cash: ₹${remainingBuffer.toLocaleString('en-IN')}
+
+Adding ${sipStr} would leave you with a monthly deficit of ₹${Math.abs(remainingBuffer - requestedSip).toLocaleString('en-IN')}. 
+
+💡 Solution: Check your Spend Analysis tab to cut down on non-essential spending (like dining or shopping) before increasing your SIP.`;
+    }
   }
 
-  // 3. Risk Profile & Asset Allocation Query
+  // 3. Risk & Safety Queries
   if (q.includes('risk') || q.includes('safe') || q.includes('aggressive') || q.includes('balanced') || q.includes('conservative')) {
     const { equityPercent, debtPercent, goldPercent, mismatchMessage } = portfolio;
-    return `### 🛡️ Risk & Allocation Assessment
+    return `🛡️ Risk & Safety Analysis
 
-- **Calibrated Profile**: **${userProfile}**
-- **Current Asset Breakdown**:
-  - **Equity & Direct Stocks**: ${equityPercent}%
-  - **Debt & Fixed Income**: ${debtPercent}%
-  - **Gold & Commodities**: ${goldPercent}%
+Your Risk Profile: ${userProfile}
+
+Your Asset Split:
+• Equity & Stocks: ${equityPercent}%
+• Debt & Fixed Income: ${debtPercent}%
+• Gold: ${goldPercent}%
 
 ${
   portfolio.mismatch
-    ? `⚠️ **Action Required**: ${mismatchMessage}. Your portfolio is exposed to higher volatility than your comfort level. Consider trimming high-beta equities and allocating toward short-term debt or liquid funds.`
-    : `✅ **Healthy Calibration**: Your asset mix matches your stated risk tolerance, balancing wealth creation with downside protection.`
+    ? `⚠️ Alert: ${mismatchMessage}. Your portfolio has higher risk than what you are comfortable with. You may want to move some stock profits into debt or gold funds.`
+    : `✅ Good News: Your investments match your risk tolerance nicely, balancing growth with safety.`
 }`;
   }
 
-  // 4. General Wealth & Tax / Emergency Fund Query
-  return `### 🧭 Financial Health & Strategy Guidance
+  // 4. General Advice
+  return `🧭 Financial Summary & Next Steps
 
-- **Current Net Worth**: ₹${(portfolio.totalNetWorth || 0).toLocaleString('en-IN')}
-- **Risk Tolerance**: **${userProfile}**
-- **Monthly Savings Buffer**: ₹${(cashFlow.avgMonthlySurplus || 0).toLocaleString('en-IN')}
+• Total Net Worth: ₹${(portfolio.totalNetWorth || 0).toLocaleString('en-IN')}
+• Risk Profile: ${userProfile}
+• Monthly Savings: ₹${(cashFlow.avgMonthlySurplus || 0).toLocaleString('en-IN')}
 
-**3 Recommended Next Steps**:
-1. **Set Tangible Goals**: Use the **Goals & SIPs** calculator to compute exact future value requirements for Retirement, House Purchase, or Children's Education.
-2. **Maintain a 6-Month Emergency Buffer**: Keep ~6 months of living expenses in liquid debt funds or fixed deposits.
-3. **Diversify via Index & Flexi Cap Funds**: Prioritize broad market index funds over speculative tips for sustainable wealth building.`;
+Helpful Tips:
+1. Set a clear goal in the Goals tab (like retirement or emergency fund).
+2. Invest regularly through monthly SIPs rather than trying to time the market.
+3. Keep 6 months of expenses in a liquid fund for emergencies.`;
 };
 
 /**
@@ -224,7 +234,7 @@ export const generateClaudeInsight = async (financialContext) => {
 ${JSON.stringify(financialContext, null, 2)}
 \`\`\`
 
-Generate a comprehensive, structured, plain-language wealth intelligence insight report following the system guidelines.`;
+Generate a clean, easy-to-read wealth report in plain language without messy symbols. Use clean spacing and emojis.`;
 
     const response = await client.messages.create({
       model: 'claude-3-5-sonnet-20241022',
@@ -264,13 +274,15 @@ export const answerFinancialQuestion = async ({ question, financialContext, chat
   try {
     const systemPrompt = `${getInsightSystemPrompt()}
 
-You are now in interactive Q&A mode with the user.
-Answer the user's specific question concisely, empathetically, and strictly grounded in their financial context:
+You are in interactive Q&A mode.
+IMPORTANT FORMATTING RULE:
+- Write in simple, clear, conversational language.
+- DO NOT use dense markdown syntax like ### headers or asterisks around every word.
+- Use natural paragraphs, bullet points (•), clean line breaks, and friendly emojis (💡, 📊, 🎯, ⚠️, ✅).
+- Answer the user's exact question using their financial context:
 \`\`\`json
 ${JSON.stringify(financialContext, null, 2)}
-\`\`\`
-
-If the user asks questions about specific amounts (e.g. ₹2000, ₹5000), stock recommendations, or SIP feasibility, provide concrete, actionable Indian investment advice (Nifty 50 Index funds, Flexi Cap, Bluechips, Debt buffer) calibrated to their risk profile.`;
+\`\`\``;
 
     const messages = [
       ...chatHistory.slice(-4).map((m) => ({
