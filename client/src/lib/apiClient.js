@@ -3,8 +3,8 @@ import { auth } from './firebase';
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 /**
- * Shared API Client that automatically attaches the current Firebase ID Token
- * (or Demo Token) to every request in the Authorization: Bearer <token> header.
+ * Shared API Client that automatically attaches the user-specific ID Token
+ * in the Authorization: Bearer <token> header.
  */
 class ApiClient {
   constructor(baseUrl = BASE_URL) {
@@ -12,7 +12,7 @@ class ApiClient {
   }
 
   async getAuthToken() {
-    // Check if real Firebase user is signed in
+    // 1. Check if real Firebase user is signed in
     if (auth && auth.currentUser) {
       try {
         return await auth.currentUser.getIdToken();
@@ -21,10 +21,17 @@ class ApiClient {
       }
     }
 
-    // Check if demo user is stored in localStorage
-    const storedDemo = localStorage.getItem('finconfidence_demo_user');
-    if (storedDemo) {
-      return 'demo_token_finconfidence';
+    // 2. Check stored session user in localStorage
+    const storedSession = localStorage.getItem('finconfidence_demo_user');
+    if (storedSession) {
+      try {
+        const parsed = JSON.parse(storedSession);
+        if (parsed?.uid) {
+          return `demo_token_${parsed.uid}`;
+        }
+      } catch (e) {
+        console.warn('[ApiClient] Failed to parse stored session:', e);
+      }
     }
 
     return null;

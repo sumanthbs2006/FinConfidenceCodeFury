@@ -18,10 +18,10 @@ export const verifyAuth = async (req, res, next) => {
       });
     }
 
-    // Support Demo & Email Token per unique user
+    // Support User-Specific Tokens
     if (token.startsWith('demo_token_') || token.startsWith('demo-') || token === 'demo_token_finconfidence') {
       let targetUid = 'demo_user_123';
-      if (token.startsWith('demo_token_user_') || token.startsWith('demo_token_google_') || token.startsWith('demo_token_email_')) {
+      if (token.startsWith('demo_token_')) {
         targetUid = token.replace('demo_token_', '');
       }
 
