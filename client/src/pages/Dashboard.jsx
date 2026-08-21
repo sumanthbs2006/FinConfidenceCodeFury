@@ -309,31 +309,14 @@ export const Dashboard = () => {
 
         {/* Allocation & Cash Flow Charts Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-          <div className="glass-panel p-6 rounded-3xl border border-slate-800 flex flex-col">
-            <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-              <PieIcon className="w-4 h-4 text-emerald-400" />
-              <span>Asset Allocation vs Risk Target</span>
-            </h3>
-            <p className="text-xs text-slate-400 mb-6">
-              Visualizing equity, debt, and gold against your target risk model
-            </p>
-            <div className="flex-1 min-h-[300px] flex items-center justify-center">
-              <AllocationPieChart />
-            </div>
-          </div>
-
-          <div className="glass-panel p-6 rounded-3xl border border-slate-800 flex flex-col">
-            <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-cyan-400" />
-              <span>Monthly Inflow vs Outflow Velocity</span>
-            </h3>
-            <p className="text-xs text-slate-400 mb-6">
-              Track salary savings surplus & discretionary spending trends
-            </p>
-            <div className="flex-1 min-h-[300px] flex items-center justify-center">
-              <CashFlowChart />
-            </div>
-          </div>
+          <AllocationPieChart
+            data={summary?.allocationByType}
+            totalNetWorth={summary?.totalNetWorth}
+          />
+          <CashFlowChart
+            data={summary?.monthlyCashFlow}
+            onRefresh={fetchPortfolioData}
+          />
         </div>
 
         {/* Holdings Table */}

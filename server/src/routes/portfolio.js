@@ -438,8 +438,89 @@ router.post('/reality-check', verifyAuth, (req, res) => {
       type: type || 'stock',
       ...benchmark,
     },
-  });
+// POST /api/portfolio/cashflow/update - Update user monthly income & expenditure and populate transactions
+const cashFlowSchema = z.object({
+  monthlyIncome: z.coerce.number().min(0, 'Monthly income must be positive'),
+  monthlyExpenses: z.coerce.number().min(0, 'Monthly expenses must be positive'),
+  monthlySip: z.coerce.number().min(0).default(0),
+});
+
+router.post('/cashflow/update', verifyAuth, async (req, res, next) => {
+  try {
+    const { uid } = req.user;
+    const parseResult = cashFlowSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({
+        error: 'Invalid cashflow data',
+        details: parseResult.error.errors,
+      });
+    }
+
+    const { monthlyIncome, monthlyExpenses, monthlySip } = parseResult.data;
+
+    // Update user profile with monthly income and expenses
+    await User.findOneAndUpdate(
+      { uid },
+      { $set: { monthlyIncome, monthlyExpenses, monthlySip } },
+      { new: true }
+    );
+
+    // Generate 6 months of historical transactions based on user's exact figures
+    await Transaction.deleteMany({ uid });
+
+    const newTransactions = [];
+    const now = new Date();
+
+    for (let i = 5; i >= 0; i--) {
+      const monthDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      // Inflow transaction
+      newTransactions.push({
+        uid,
+        description: 'Monthly Salary / Professional Income',
+        amount: monthlyIncome,
+        type: 'inflow',
+        category: 'Income',
+        date: new Date(monthDate.getFullYear(), monthDate.getMonth(), 1),
+      });
+
+      // Outflow living expenses
+      newTransactions.push({
+        uid,
+        description: 'Monthly Living Expenses & Bills',
+        amount: monthlyExpenses,
+        type: 'outflow',
+        category: 'Living Expenses',
+        date: new Date(monthDate.getFullYear(), monthDate.getMonth(), 15),
+      });
+
+      // Outflow SIP if specified
+      if (monthlySip > 0) {
+        newTransactions.push({
+          uid,
+          description: 'Monthly Mutual Fund SIP & Equity Investments',
+          amount: monthlySip,
+          type: 'outflow',
+          category: 'Investment & Savings',
+          date: new Date(monthDate.getFullYear(), monthDate.getMonth(), 5),
+        });
+      }
+    }
+
+    await Transaction.insertMany(newTransactions);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Monthly income and expenditures updated successfully!',
+      monthlyIncome,
+      monthlyExpenses,
+      monthlySip,
+      netSavings: monthlyIncome - monthlyExpenses - monthlySip,
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 export default router;
+
 
