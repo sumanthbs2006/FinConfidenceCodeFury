@@ -64,11 +64,16 @@ export const Landing = ({ initialMode = 'signin' }) => {
       }
       navigate('/dashboard');
     } catch (err) {
-      setLocalError(err.message || 'Authentication failed.');
+      if (err.message && (err.message.includes('Invalid email') || err.message.includes('not found'))) {
+        setLocalError(`Account not found. Click "Create Account" tab above to register this email with any password!`);
+      } else {
+        setLocalError(err.message || 'Authentication failed.');
+      }
     } finally {
       setSubmitting(false);
     }
   };
+
 
   const handleGoogleSignIn = async () => {
     try {
