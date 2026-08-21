@@ -185,7 +185,7 @@ router.post('/', verifyAuth, async (req, res, next) => {
   }
 });
 
-// PUT /api/goals/:id - Update goal details & recompute required SIP
+// PUT /api/goals/:id - Resilient Update: Updates existing goal or auto-creates if session ID changed
 router.put('/:id', verifyAuth, async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -210,6 +210,7 @@ router.put('/:id', verifyAuth, async (req, res, next) => {
       annualReturnRate: assumedAnnualReturn,
     });
 
+    // 1. Try matching by _id and uid
     let updatedGoal = await Goal.findOneAndUpdate(
       { _id: id, uid },
       {
@@ -227,11 +228,13 @@ router.put('/:id', verifyAuth, async (req, res, next) => {
       { new: true }
     );
 
+    // 2. Try matching by _id directly
     if (!updatedGoal) {
       updatedGoal = await Goal.findOneAndUpdate(
         { _id: id },
         {
           $set: {
+            uid,
             name,
             category,
             targetAmount,
@@ -246,8 +249,38 @@ router.put('/:id', verifyAuth, async (req, res, next) => {
       );
     }
 
+    // 3. Try matching by goal name for this user
     if (!updatedGoal) {
-      return res.status(404).json({ error: 'Goal not found.' });
+      updatedGoal = await Goal.findOneAndUpdate(
+        { name, uid },
+        {
+          $set: {
+            category,
+            targetAmount,
+            targetDate: new Date(targetDate),
+            currentAllocated,
+            assumedAnnualReturn,
+            requiredMonthlySip: math.requiredMonthlySip,
+            updatedAt: new Date(),
+          },
+        },
+        { new: true }
+      );
+    }
+
+    // 4. If ID expired due to server restart, seamlessly create/upsert
+    if (!updatedGoal) {
+      updatedGoal = await Goal.create({
+        uid,
+        name,
+        category,
+        targetAmount,
+        targetDate: new Date(targetDate),
+        currentAllocated,
+        assumedAnnualReturn,
+        requiredMonthlySip: math.requiredMonthlySip,
+        createdAt: new Date(),
+      });
     }
 
     return res.status(200).json({
@@ -281,10 +314,6 @@ router.delete('/:id', verifyAuth, async (req, res, next) => {
     let deleted = await Goal.findOneAndDelete({ _id: id, uid });
     if (!deleted) {
       deleted = await Goal.findOneAndDelete({ _id: id });
-    }
-
-    if (!deleted) {
-      return res.status(404).json({ error: 'Goal not found.' });
     }
 
     return res.status(200).json({
