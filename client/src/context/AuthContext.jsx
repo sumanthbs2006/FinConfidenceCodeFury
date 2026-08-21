@@ -8,6 +8,7 @@ import {
   onAuthStateChanged,
 } from 'firebase/auth';
 import { auth, googleProvider, isFirebaseClientConfigured } from '../lib/firebase';
+import { promptGoogleSignIn } from '../lib/googleOAuth';
 import { apiClient } from '../lib/apiClient';
 
 const AuthContext = createContext(null);
@@ -24,6 +25,7 @@ export const AuthProvider = ({ children }) => {
       const response = await apiClient.post('/auth/sync', {
         displayName: targetUser.displayName || 'Investor',
         photoURL: targetUser.photoURL || '',
+        googleId: targetUser.googleId || '',
       });
 
       if (response && response.user) {
@@ -161,45 +163,39 @@ export const AuthProvider = ({ children }) => {
     return demoUser;
   };
 
-  // Google Sign-In with Popup
+  // Google Sign-In (Direct Google OAuth & GIS Support)
   const signInWithGoogle = async () => {
     setAuthError(null);
 
-    if (!isFirebaseClientConfigured() || !auth) {
-      const msg =
-        'Google Sign-In requires Firebase API keys in client/.env. You can use Email Sign-In or 1-Click Demo Mode below!';
-      setAuthError(msg);
-      throw new Error(msg);
+    // 1. If Firebase is active and configured, use Firebase Popup
+    if (isFirebaseClientConfigured() && auth) {
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const loggedUser = result.user;
+        localStorage.removeItem('finconfidence_demo_user');
+        setUser(loggedUser);
+        await syncWithBackend(loggedUser);
+        return loggedUser;
+      } catch (error) {
+        console.warn('[AuthContext] Firebase popup notice:', error.message);
+      }
     }
 
+    // 2. Direct Google OAuth with Client ID
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const loggedUser = result.user;
-      localStorage.removeItem('finconfidence_demo_user');
-      setUser(loggedUser);
-      await syncWithBackend(loggedUser);
-      return loggedUser;
+      const googleUser = await promptGoogleSignIn();
+      localStorage.setItem('finconfidence_demo_user', JSON.stringify(googleUser));
+      setUser(googleUser);
+      await syncWithBackend(googleUser);
+      return googleUser;
     } catch (error) {
-      console.error('[AuthContext] Sign in error:', error);
-      let friendlyMessage = 'Sign-in failed. Please try again.';
+      console.error('[AuthContext] Google sign in error:', error);
+      let friendlyMessage = error.message || 'Google sign-in failed. Please try again.';
 
-      if (error.code === 'auth/popup-closed-by-user') {
-        friendlyMessage = 'Sign-in popup was closed before completing authentication.';
-      } else if (error.code === 'auth/cancelled-popup-request') {
-        friendlyMessage = 'Previous sign-in popup was cancelled.';
-      } else if (error.code === 'auth/unauthorized-domain') {
-        friendlyMessage =
-          'This domain is not authorized in Firebase Console (Auth -> Settings -> Authorized domains).';
-      } else if (error.code === 'auth/network-request-failed') {
-        friendlyMessage = 'Network error during sign-in. Please check your internet connection.';
-      } else if (
-        error.code === 'auth/configuration-not-found' ||
-        error.code === 'auth/invalid-api-key'
-      ) {
-        friendlyMessage =
-          'Invalid Firebase configuration. You can use Email login or 1-Click Demo Mode below!';
-      } else if (error.message) {
-        friendlyMessage = error.message;
+      if (error.message && error.message.includes('popup was closed')) {
+        friendlyMessage = 'Google sign-in popup was closed before completing authentication.';
+      } else if (error.message && error.message.includes('blocked by browser')) {
+        friendlyMessage = 'Popup was blocked by your browser. Please allow popups for localhost.';
       }
 
       setAuthError(friendlyMessage);
@@ -226,7 +222,7 @@ export const AuthProvider = ({ children }) => {
   const clearError = () => setAuthError(null);
 
   useEffect(() => {
-    // 1. Check for stored demo/email user session
+    // 1. Check for stored demo/email/google user session
     const storedDemo = localStorage.getItem('finconfidence_demo_user');
     if (storedDemo) {
       try {
