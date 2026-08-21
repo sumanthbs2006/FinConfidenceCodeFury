@@ -71,7 +71,7 @@ function App() {
             }
           />
 
-          {/* Protected Spend Analysis Page */}
+          {/* Protected Spend Analysis Page Hfigfue*/}
           <Route
             path="/spend"
             element={
