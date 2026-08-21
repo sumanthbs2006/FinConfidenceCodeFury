@@ -7,14 +7,11 @@ import { AllocationPieChart } from '../components/AllocationPieChart';
 import { CashFlowChart } from '../components/CashFlowChart';
 import { HoldingsTable } from '../components/HoldingsTable';
 import { CsvUploadModal } from '../components/CsvUploadModal';
-import { AddHoldingModal } from '../components/AddHoldingModal';
 import { LoadSampleDataButton } from '../components/LoadSampleDataButton';
 import { RiskMismatchBanner } from '../components/RiskMismatchBanner';
 import { InsightsCard } from '../components/InsightsCard';
 import { InsightsChatModal } from '../components/InsightsChatModal';
 import { LiveMarketTicker } from '../components/LiveMarketTicker';
-import { BrokerConnectModal } from '../components/BrokerConnectModal';
-import { ConnectedBrokersBar } from '../components/ConnectedBrokersBar';
 import {
   Wallet,
   TrendingUp,
@@ -31,7 +28,6 @@ import {
   Info,
   Trash2,
   Bot,
-  Link2,
 } from 'lucide-react';
 
 const formatINR = (val) => {
@@ -51,8 +47,6 @@ export const Dashboard = () => {
   const [riskData, setRiskData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
-  const [isAddHoldingOpen, setIsAddHoldingOpen] = useState(false);
-  const [isBrokerModalOpen, setIsBrokerModalOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [clearingData, setClearingData] = useState(false);
 
@@ -126,7 +120,7 @@ export const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
-      <TopNav />
+      <TopNav onRefreshData={fetchPortfolioData} />
 
       {/* Real-Time Indian Stock & Mutual Fund Market Ticker */}
       <LiveMarketTicker onMarketTick={fetchPortfolioData} />
@@ -135,7 +129,7 @@ export const Dashboard = () => {
         {/* Risk Mismatch Alert Banner */}
         {riskData && <RiskMismatchBanner riskData={riskData} />}
 
-        {/* Header Title & Quick Actions */}
+        {/* Header Title & Clean Action Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
             <div className="flex items-center gap-2">
@@ -152,7 +146,7 @@ export const Dashboard = () => {
             </h1>
           </div>
 
-          {/* Action Bar */}
+          {/* Clean Action Bar */}
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={() => setIsChatOpen(true)}
@@ -160,24 +154,6 @@ export const Dashboard = () => {
             >
               <Bot className="w-4 h-4" />
               <span>AI Chat</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsBrokerModalOpen(true)}
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 border border-amber-500/40 font-bold text-xs shadow-lg shadow-amber-500/10 active:scale-[0.98] transition-all"
-            >
-              <Link2 className="w-4 h-4 text-amber-400" />
-              <span>Link Zerodha / Groww</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsAddHoldingOpen(true)}
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>Add Holding</span>
             </button>
 
             <LoadSampleDataButton onSuccess={fetchPortfolioData} />
@@ -323,28 +299,10 @@ export const Dashboard = () => {
               Your Wealth Office is Ready to Populate
             </h2>
             <p className="text-sm text-slate-400 max-w-lg mx-auto mt-2 leading-relaxed">
-              Connect your Zerodha Kite or Groww demat account to auto-import your holdings, upload your portfolio CSV/Excel statement, or load realistic Indian benchmark data.
+              Use <strong className="text-amber-300">"Link Demat Apps"</strong> or <strong className="text-emerald-400">"Add Holding"</strong> in the top navigation bar to import your stocks, mutual funds, and live market values.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={() => setIsBrokerModalOpen(true)}
-                className="flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 active:scale-[0.98] transition-all"
-              >
-                <Link2 className="w-4 h-4" />
-                <span>Link Zerodha / Groww Demat</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsAddHoldingOpen(true)}
-                className="flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-xl shadow-emerald-500/20 active:scale-[0.98] transition-all"
-              >
-                <PlusCircle className="w-4 h-4" />
-                <span>Add Holding Manually</span>
-              </button>
-
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
               <LoadSampleDataButton onSuccess={fetchPortfolioData} />
             </div>
           </div>
@@ -384,12 +342,6 @@ export const Dashboard = () => {
           </div>
         </div>
 
-        {/* Connected Brokers Bar */}
-        <ConnectedBrokersBar
-          onOpenConnectModal={() => setIsBrokerModalOpen(true)}
-          onHoldingsUpdated={fetchPortfolioData}
-        />
-
         {/* Holdings Table */}
         <div className="mb-8">
           <HoldingsTable
@@ -405,18 +357,6 @@ export const Dashboard = () => {
         isOpen={isCsvModalOpen}
         onClose={() => setIsCsvModalOpen(false)}
         onUploadSuccess={fetchPortfolioData}
-      />
-
-      <AddHoldingModal
-        isOpen={isAddHoldingOpen}
-        onClose={() => setIsAddHoldingOpen(false)}
-        onSuccess={fetchPortfolioData}
-      />
-
-      <BrokerConnectModal
-        isOpen={isBrokerModalOpen}
-        onClose={() => setIsBrokerModalOpen(false)}
-        onSuccess={fetchPortfolioData}
       />
 
       <InsightsChatModal
