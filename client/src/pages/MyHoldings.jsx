@@ -46,6 +46,7 @@ export const MyHoldings = () => {
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [selectedHoldingForBuyMore, setSelectedHoldingForBuyMore] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
   const fetchHoldings = useCallback(async () => {
@@ -83,6 +84,11 @@ export const MyHoldings = () => {
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const handleOpenBuyMore = (holding = null) => {
+    setSelectedHoldingForBuyMore(holding);
+    setIsAddModalOpen(true);
   };
 
   // Filter & search logic
@@ -145,7 +151,7 @@ export const MyHoldings = () => {
 
           <button
             type="button"
-            onClick={() => setIsAddModalOpen(true)}
+            onClick={() => handleOpenBuyMore(null)}
             className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all"
           >
             <PlusCircle className="w-4 h-4" />
@@ -402,7 +408,7 @@ export const MyHoldings = () => {
 
                     <button
                       type="button"
-                      onClick={() => setIsAddModalOpen(true)}
+                      onClick={() => handleOpenBuyMore(h)}
                       className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 text-xs font-bold border border-emerald-500/30 transition-all active:scale-[0.98]"
                     >
                       <PlusCircle className="w-3.5 h-3.5" />
@@ -433,7 +439,7 @@ export const MyHoldings = () => {
             <div className="mt-8 flex justify-center">
               <button
                 type="button"
-                onClick={() => setIsAddModalOpen(true)}
+                onClick={() => handleOpenBuyMore(null)}
                 className="flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-xl shadow-emerald-500/20 active:scale-[0.98] transition-all"
               >
                 <PlusCircle className="w-4 h-4" />
@@ -447,8 +453,12 @@ export const MyHoldings = () => {
       {/* Add / Buy More Holdings Modal */}
       <AddHoldingModal
         isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
+        onClose={() => {
+          setIsAddModalOpen(false);
+          setSelectedHoldingForBuyMore(null);
+        }}
         onSuccess={fetchHoldings}
+        initialHolding={selectedHoldingForBuyMore}
       />
     </div>
   );
