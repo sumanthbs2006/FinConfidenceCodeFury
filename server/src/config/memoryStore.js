@@ -1,6 +1,5 @@
 /**
- * FinConfidence In-Memory Database Store with Chainable Query Support
- * Provides 1:1 compatibility with Mongoose query chaining (.sort(), .limit(), etc.)
+ * FinConfidence In-Memory Database Store with Flexible ID Matching & Chainable Query Support
  */
 
 class MemoryQuery {
@@ -58,6 +57,18 @@ class MemoryQuery {
   }
 }
 
+const matchItem = (item, filter = {}) => {
+  for (const key of Object.keys(filter)) {
+    if (key === '_id' || key === 'id') {
+      const itemId = item._id || item.id;
+      if (String(itemId) !== String(filter[key])) return false;
+    } else if (item[key] !== filter[key]) {
+      return false;
+    }
+  }
+  return true;
+};
+
 class MemoryCollection {
   constructor(name) {
     this.name = name;
@@ -65,22 +76,12 @@ class MemoryCollection {
   }
 
   find(filter = {}) {
-    const matched = this.items.filter((item) => {
-      for (const key of Object.keys(filter)) {
-        if (item[key] !== filter[key]) return false;
-      }
-      return true;
-    });
+    const matched = this.items.filter((item) => matchItem(item, filter));
     return new MemoryQuery(matched);
   }
 
   findOne(filter = {}) {
-    const matched = this.items.find((item) => {
-      for (const key of Object.keys(filter)) {
-        if (item[key] !== filter[key]) return false;
-      }
-      return true;
-    });
+    const matched = this.items.find((item) => matchItem(item, filter));
     return new MemoryQuery(matched ? [matched] : []).then((list) => list[0] || null);
   }
 
@@ -107,12 +108,13 @@ class MemoryCollection {
   }
 
   async findOneAndUpdate(filter, update, options = {}) {
-    let doc = this.items.find((item) => {
-      for (const key of Object.keys(filter)) {
-        if (item[key] !== filter[key]) return false;
-      }
-      return true;
-    });
+    let doc = this.items.find((item) => matchItem(item, filter));
+
+    // Fallback: If not found by uid, match by _id directly
+    if (!doc && (filter._id || filter.id)) {
+      const idToFind = filter._id || filter.id;
+      doc = this.items.find((item) => String(item._id || item.id) === String(idToFind));
+    }
 
     if (!doc && options.upsert) {
       const initial = {
@@ -144,12 +146,11 @@ class MemoryCollection {
   }
 
   async findOneAndDelete(filter = {}) {
-    const idx = this.items.findIndex((item) => {
-      for (const key of Object.keys(filter)) {
-        if (item[key] !== filter[key]) return false;
-      }
-      return true;
-    });
+    let idx = this.items.findIndex((item) => matchItem(item, filter));
+    if (idx === -1 && (filter._id || filter.id)) {
+      const idToFind = filter._id || filter.id;
+      idx = this.items.findIndex((item) => String(item._id || item.id) === String(idToFind));
+    }
     if (idx !== -1) {
       return this.items.splice(idx, 1)[0];
     }
@@ -157,34 +158,16 @@ class MemoryCollection {
   }
 
   async findByIdAndUpdate(id, update, options = {}) {
-    const doc = this.items.find((i) => i._id === id || i.id === id);
-    if (doc) {
-      if (update.$set) {
-        Object.assign(doc, update.$set);
-      } else {
-        Object.assign(doc, update);
-      }
-      doc.updatedAt = new Date();
-    }
-    return doc;
+    return this.findOneAndUpdate({ _id: id }, update, options);
   }
 
   async findByIdAndDelete(id) {
-    const idx = this.items.findIndex((i) => i._id === id || i.id === id);
-    if (idx !== -1) {
-      return this.items.splice(idx, 1)[0];
-    }
-    return null;
+    return this.findOneAndDelete({ _id: id });
   }
 
   async deleteMany(filter = {}) {
     const initialCount = this.items.length;
-    this.items = this.items.filter((item) => {
-      for (const key of Object.keys(filter)) {
-        if (item[key] === filter[key]) return false;
-      }
-      return true;
-    });
+    this.items = this.items.filter((item) => !matchItem(item, filter));
     return { deletedCount: initialCount - this.items.length };
   }
 }

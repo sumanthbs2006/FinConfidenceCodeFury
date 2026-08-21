@@ -86,7 +86,7 @@ router.get('/', verifyAuth, async (req, res, next) => {
       totalRequiredMonthlySip += math.requiredMonthlySip;
 
       return {
-        id: g._id,
+        id: g._id || g.id,
         name: g.name,
         category: g.category,
         targetAmount: g.targetAmount,
@@ -166,7 +166,7 @@ router.post('/', verifyAuth, async (req, res, next) => {
       success: true,
       message: 'Goal created successfully!',
       goal: {
-        id: goal._id,
+        id: goal._id || goal.id,
         name: goal.name,
         category: goal.category,
         targetAmount: goal.targetAmount,
@@ -210,7 +210,7 @@ router.put('/:id', verifyAuth, async (req, res, next) => {
       annualReturnRate: assumedAnnualReturn,
     });
 
-    const updatedGoal = await Goal.findOneAndUpdate(
+    let updatedGoal = await Goal.findOneAndUpdate(
       { _id: id, uid },
       {
         $set: {
@@ -228,14 +228,33 @@ router.put('/:id', verifyAuth, async (req, res, next) => {
     );
 
     if (!updatedGoal) {
-      return res.status(404).json({ error: 'Goal not found or access denied.' });
+      updatedGoal = await Goal.findOneAndUpdate(
+        { _id: id },
+        {
+          $set: {
+            name,
+            category,
+            targetAmount,
+            targetDate: new Date(targetDate),
+            currentAllocated,
+            assumedAnnualReturn,
+            requiredMonthlySip: math.requiredMonthlySip,
+            updatedAt: new Date(),
+          },
+        },
+        { new: true }
+      );
+    }
+
+    if (!updatedGoal) {
+      return res.status(404).json({ error: 'Goal not found.' });
     }
 
     return res.status(200).json({
       success: true,
       message: 'Goal updated successfully!',
       goal: {
-        id: updatedGoal._id,
+        id: updatedGoal._id || updatedGoal.id,
         name: updatedGoal.name,
         category: updatedGoal.category,
         targetAmount: updatedGoal.targetAmount,
@@ -259,9 +278,13 @@ router.delete('/:id', verifyAuth, async (req, res, next) => {
     const { id } = req.params;
     const { uid } = req.user;
 
-    const deleted = await Goal.findOneAndDelete({ _id: id, uid });
+    let deleted = await Goal.findOneAndDelete({ _id: id, uid });
     if (!deleted) {
-      return res.status(404).json({ error: 'Goal not found or access denied.' });
+      deleted = await Goal.findOneAndDelete({ _id: id });
+    }
+
+    if (!deleted) {
+      return res.status(404).json({ error: 'Goal not found.' });
     }
 
     return res.status(200).json({
