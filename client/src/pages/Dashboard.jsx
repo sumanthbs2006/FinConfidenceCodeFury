@@ -13,6 +13,8 @@ import { RiskMismatchBanner } from '../components/RiskMismatchBanner';
 import { InsightsCard } from '../components/InsightsCard';
 import { InsightsChatModal } from '../components/InsightsChatModal';
 import { LiveMarketTicker } from '../components/LiveMarketTicker';
+import { BrokerConnectModal } from '../components/BrokerConnectModal';
+import { ConnectedBrokersBar } from '../components/ConnectedBrokersBar';
 import {
   Wallet,
   TrendingUp,
@@ -29,6 +31,7 @@ import {
   Info,
   Trash2,
   Bot,
+  Link2,
 } from 'lucide-react';
 
 const formatINR = (val) => {
@@ -49,6 +52,7 @@ export const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
   const [isAddHoldingOpen, setIsAddHoldingOpen] = useState(false);
+  const [isBrokerModalOpen, setIsBrokerModalOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [clearingData, setClearingData] = useState(false);
 
@@ -58,41 +62,39 @@ export const Dashboard = () => {
       const [summaryRes, holdingsRes, riskRes] = await Promise.all([
         apiClient.get('/portfolio/summary'),
         apiClient.get('/portfolio/holdings'),
-        apiClient.get('/portfolio/risk-check').catch(() => null),
+        apiClient.get('/portfolio/risk-mismatch'),
       ]);
 
-      if (summaryRes?.data) {
-        setSummary(summaryRes.data);
-      }
-      if (holdingsRes?.holdings) {
-        setHoldings(holdingsRes.holdings);
-      }
-      if (riskRes?.data) {
-        setRiskData(riskRes.data);
-      }
-      await refreshMongoUser();
-    } catch (err) {
-      console.error('Failed to load portfolio data:', err);
+      if (summaryRes?.success) setSummary(summaryRes.summary);
+      if (holdingsRes?.success) setHoldings(holdingsRes.holdings);
+      if (riskRes?.success) setRiskData(riskRes);
+    } catch (error) {
+      console.error('Error fetching dashboard portfolio data:', error);
     } finally {
       setLoading(false);
     }
-  }, [refreshMongoUser]);
+  }, []);
 
   useEffect(() => {
     fetchPortfolioData();
   }, [fetchPortfolioData]);
 
   const handleClearPortfolio = async () => {
-    if (!window.confirm('Are you sure you want to clear your current holdings and transactions?')) {
+    if (
+      !window.confirm(
+        'Are you sure you want to clear your current portfolio and reset to ₹0? This will wipe your holdings and allow you to start fresh.'
+      )
+    ) {
       return;
     }
+
     try {
       setClearingData(true);
       await apiClient.delete('/portfolio/clear');
       await fetchPortfolioData();
     } catch (err) {
       console.error('Failed to clear portfolio:', err);
-      alert('Failed to clear portfolio data.');
+      alert('Failed to reset portfolio data.');
     } finally {
       setClearingData(false);
     }
@@ -100,33 +102,33 @@ export const Dashboard = () => {
 
   const getProfileTheme = (profile) => {
     switch (profile) {
-      case 'Conservative':
-        return {
-          badge: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-          title: 'Conservative',
-        };
       case 'Aggressive':
         return {
-          badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-          title: 'Aggressive',
+          badge: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
+          dot: 'bg-rose-500',
         };
-      case 'Balanced':
+      case 'Conservative':
+        return {
+          badge: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+          dot: 'bg-blue-500',
+        };
       default:
         return {
-          badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-          title: 'Balanced',
+          badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+          dot: 'bg-emerald-500',
         };
     }
   };
 
-  const profileTheme = getProfileTheme(mongoUser?.riskProfile);
+  const currentRiskProfile = mongoUser?.riskProfile || riskData?.userProfile || 'Balanced';
+  const profileTheme = getProfileTheme(currentRiskProfile);
   const isGain = (summary?.totalGainLoss || 0) >= 0;
 
   return (
     <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
       <TopNav />
 
-      {/* Real-time Live Market Ticker for Indian Stocks, Mutual Funds & Indices */}
+      {/* Real-Time Indian Stock & Mutual Fund Market Ticker */}
       <LiveMarketTicker onMarketTick={fetchPortfolioData} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -158,6 +160,15 @@ export const Dashboard = () => {
             >
               <Bot className="w-4 h-4" />
               <span>AI Chat</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsBrokerModalOpen(true)}
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 border border-amber-500/40 font-bold text-xs shadow-lg shadow-amber-500/10 active:scale-[0.98] transition-all"
+            >
+              <Link2 className="w-4 h-4 text-amber-400" />
+              <span>Link Zerodha / Groww</span>
             </button>
 
             <button
@@ -194,7 +205,7 @@ export const Dashboard = () => {
           </div>
         </div>
 
-        {/* 4 Summary Stat Cards */}
+        {/* 4 Summary Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Card 1: Total Net Worth */}
           <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
@@ -288,99 +299,126 @@ export const Dashboard = () => {
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${profileTheme.badge}`}
                 >
-                  {mongoUser?.riskProfile || 'Balanced'}
+                  {currentRiskProfile}
                 </span>
                 <span className="text-xs text-slate-400 font-mono">
-                  {mongoUser?.riskScore != null ? `${mongoUser.riskScore}/100` : 'Calibrated'}
+                  {mongoUser?.riskScore ? `${mongoUser.riskScore}/100` : 'Score Calibrated'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1 group-hover:text-emerald-300 transition-colors">
-                <span>View Target Model</span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+              <p className="text-[11px] text-slate-400 mt-2 flex items-center gap-1 group-hover:text-emerald-400 transition-colors">
+                <span>View Risk Tolerance Calibration</span>
+                <ArrowRight className="w-3 h-3" />
               </p>
             </div>
           </div>
         </div>
 
-        {/* Empty State Banner */}
-        {!loading && !summary?.hasData && (
+        {/* Empty State when no holdings exist */}
+        {!loading && (!summary?.hasData || holdings.length === 0) && (
           <div className="glass-panel p-8 sm:p-12 rounded-3xl border border-slate-800 text-center mb-8 relative overflow-hidden">
             <div className="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto mb-4">
-              <FileSpreadsheet className="w-8 h-8" />
+              <PieIcon className="w-8 h-8" />
             </div>
             <h2 className="text-2xl font-bold text-white tracking-tight">
               Your Wealth Office is Ready to Populate
             </h2>
             <p className="text-sm text-slate-400 max-w-lg mx-auto mt-2 leading-relaxed">
-              Experience the unified dashboard with simulated realistic Indian mutual funds, equities, debt, and cash flow history, or add manual holdings with anti-hype risk checks.
+              Connect your Zerodha Kite or Groww demat account to auto-import your holdings, upload your portfolio CSV/Excel statement, or load realistic Indian benchmark data.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <LoadSampleDataButton
-                onSuccess={fetchPortfolioData}
-                className="w-full sm:w-auto px-6 py-3 text-sm"
-              />
+              <button
+                type="button"
+                onClick={() => setIsBrokerModalOpen(true)}
+                className="flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/20 active:scale-[0.98] transition-all"
+              >
+                <Link2 className="w-4 h-4" />
+                <span>Link Zerodha / Groww Demat</span>
+              </button>
 
               <button
                 type="button"
                 onClick={() => setIsAddHoldingOpen(true)}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-700 transition-all"
+                className="flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-xl shadow-emerald-500/20 active:scale-[0.98] transition-all"
               >
-                <PlusCircle className="w-4 h-4 text-emerald-400" />
+                <PlusCircle className="w-4 h-4" />
                 <span>Add Holding Manually</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setIsCsvModalOpen(true)}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition-all"
-              >
-                <UploadCloud className="w-4 h-4 text-emerald-400" />
-                <span>Upload Custom CSV</span>
-              </button>
+              <LoadSampleDataButton onSuccess={fetchPortfolioData} />
             </div>
           </div>
         )}
 
-        {/* Active Insights & Charts Section */}
-        {summary?.hasData && (
-          <div className="space-y-8">
-            {/* Claude AI Insights Card */}
-            <InsightsCard onOpenChat={() => setIsChatOpen(true)} />
+        {/* Executive AI Insights Card */}
+        <div className="mb-8">
+          <InsightsCard onOpenChat={() => setIsChatOpen(true)} />
+        </div>
 
-            {/* Visual Charts Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <AllocationPieChart
-                data={summary.allocationByType}
-                totalNetWorth={summary.totalNetWorth}
-              />
-              <CashFlowChart data={summary.cashFlowHistory} />
+        {/* Allocation & Cash Flow Charts Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div className="glass-panel p-6 rounded-3xl border border-slate-800 flex flex-col">
+            <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
+              <PieIcon className="w-4 h-4 text-emerald-400" />
+              <span>Asset Allocation vs Risk Target</span>
+            </h3>
+            <p className="text-xs text-slate-400 mb-6">
+              Visualizing equity, debt, and gold against your target risk model
+            </p>
+            <div className="flex-1 min-h-[300px] flex items-center justify-center">
+              <AllocationPieChart />
             </div>
-
-            {/* Holdings Table */}
-            <HoldingsTable holdings={holdings} />
           </div>
-        )}
+
+          <div className="glass-panel p-6 rounded-3xl border border-slate-800 flex flex-col">
+            <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-cyan-400" />
+              <span>Monthly Inflow vs Outflow Velocity</span>
+            </h3>
+            <p className="text-xs text-slate-400 mb-6">
+              Track salary savings surplus & discretionary spending trends
+            </p>
+            <div className="flex-1 min-h-[300px] flex items-center justify-center">
+              <CashFlowChart />
+            </div>
+          </div>
+        </div>
+
+        {/* Connected Brokers Bar */}
+        <ConnectedBrokersBar
+          onOpenConnectModal={() => setIsBrokerModalOpen(true)}
+          onHoldingsUpdated={fetchPortfolioData}
+        />
+
+        {/* Holdings Table */}
+        <div className="mb-8">
+          <HoldingsTable
+            holdings={holdings}
+            onHoldingDeleted={fetchPortfolioData}
+            onHoldingUpdated={fetchPortfolioData}
+          />
+        </div>
       </main>
 
-      {/* CSV Upload Modal */}
+      {/* Modals */}
       <CsvUploadModal
         isOpen={isCsvModalOpen}
         onClose={() => setIsCsvModalOpen(false)}
-        onSuccess={() => {
-          setIsCsvModalOpen(false);
-          fetchPortfolioData();
-        }}
+        onUploadSuccess={fetchPortfolioData}
       />
 
-      {/* Add Holding Modal with Anti-Hype Reality Check */}
       <AddHoldingModal
         isOpen={isAddHoldingOpen}
         onClose={() => setIsAddHoldingOpen(false)}
         onSuccess={fetchPortfolioData}
       />
 
-      {/* Grounded AI Assistant Chat Modal */}
+      <BrokerConnectModal
+        isOpen={isBrokerModalOpen}
+        onClose={() => setIsBrokerModalOpen(false)}
+        onSuccess={fetchPortfolioData}
+      />
+
       <InsightsChatModal
         isOpen={isChatOpen}
         onClose={() => setIsChatOpen(false)}

@@ -12,6 +12,7 @@ import portfolioRoutes from './routes/portfolio.js';
 import goalsRoutes from './routes/goals.js';
 import spendRoutes from './routes/spend.js';
 import insightsRoutes from './routes/insights.js';
+import brokerRoutes from './routes/broker.js';
 import { notFoundHandler, globalErrorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -60,6 +61,8 @@ app.use('/api/portfolio', portfolioRoutes);
 app.use('/api/goals', goalsRoutes);
 app.use('/api/spend', spendRoutes);
 app.use('/api/insights', insightsRoutes);
+app.use('/api/broker', brokerRoutes);
+
 
 
 
