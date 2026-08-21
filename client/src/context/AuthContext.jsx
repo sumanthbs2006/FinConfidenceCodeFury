@@ -18,7 +18,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
 
-  // Sync current user with backend MongoDB
+  // Sync current user with backend database
   const syncWithBackend = async (targetUser) => {
     try {
       const response = await apiClient.post('/auth/sync', {
@@ -59,6 +59,7 @@ export const AuthProvider = ({ children }) => {
   const signInWithEmail = async (email, password) => {
     setAuthError(null);
 
+    // 1. Try Firebase Auth if configured
     if (isFirebaseClientConfigured() && auth) {
       try {
         const result = await signInWithEmailAndPassword(auth, email, password);
@@ -68,27 +69,29 @@ export const AuthProvider = ({ children }) => {
         await syncWithBackend(loggedUser);
         return loggedUser;
       } catch (error) {
-        console.error('[AuthContext] Email sign in error:', error);
-        let friendlyMessage = error.message;
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-          friendlyMessage = 'Invalid email or password. Please check your credentials.';
-        }
-        setAuthError(friendlyMessage);
-        throw new Error(friendlyMessage);
+        console.error('[AuthContext] Firebase email sign in error:', error);
       }
-    } else {
-      // Standalone Email session
-      const emailUser = {
-        uid: `email_${email.replace(/[^a-zA-Z0-9]/g, '_')}`,
-        email,
-        displayName: email.split('@')[0],
-        photoURL: '',
-        getIdToken: async () => 'demo_token_finconfidence',
-      };
-      localStorage.setItem('finconfidence_demo_user', JSON.stringify(emailUser));
-      setUser(emailUser);
-      await syncWithBackend(emailUser);
-      return emailUser;
+    }
+
+    // 2. Direct backend bcrypt login
+    try {
+      const res = await apiClient.post('/auth/login', { email, password });
+      if (res?.user) {
+        const emailUser = {
+          uid: res.user.uid,
+          email: res.user.email,
+          displayName: res.user.displayName,
+          photoURL: res.user.photoURL || '',
+          getIdToken: async () => res.token || 'demo_token_finconfidence',
+        };
+        localStorage.setItem('finconfidence_demo_user', JSON.stringify(emailUser));
+        setUser(emailUser);
+        setMongoUser(res.user);
+        return emailUser;
+      }
+    } catch (err) {
+      setAuthError(err.message || 'Login failed.');
+      throw err;
     }
   };
 
@@ -96,6 +99,7 @@ export const AuthProvider = ({ children }) => {
   const signUpWithEmail = async (email, password, displayName) => {
     setAuthError(null);
 
+    // 1. Try Firebase Auth if configured
     if (isFirebaseClientConfigured() && auth) {
       try {
         const result = await createUserWithEmailAndPassword(auth, email, password);
@@ -108,29 +112,34 @@ export const AuthProvider = ({ children }) => {
         await syncWithBackend(newUser);
         return newUser;
       } catch (error) {
-        console.error('[AuthContext] Email sign up error:', error);
-        let friendlyMessage = error.message;
-        if (error.code === 'auth/email-already-in-use') {
-          friendlyMessage = 'An account with this email already exists. Please sign in instead.';
-        } else if (error.code === 'auth/weak-password') {
-          friendlyMessage = 'Password should be at least 6 characters.';
-        }
-        setAuthError(friendlyMessage);
-        throw new Error(friendlyMessage);
+        console.error('[AuthContext] Firebase email sign up error:', error);
       }
-    } else {
-      // Standalone Email sign up
-      const emailUser = {
-        uid: `email_${email.replace(/[^a-zA-Z0-9]/g, '_')}`,
+    }
+
+    // 2. Direct backend bcrypt registration
+    try {
+      const res = await apiClient.post('/auth/register', {
         email,
-        displayName: displayName || email.split('@')[0],
-        photoURL: '',
-        getIdToken: async () => 'demo_token_finconfidence',
-      };
-      localStorage.setItem('finconfidence_demo_user', JSON.stringify(emailUser));
-      setUser(emailUser);
-      await syncWithBackend(emailUser);
-      return emailUser;
+        password,
+        displayName,
+      });
+
+      if (res?.user) {
+        const emailUser = {
+          uid: res.user.uid,
+          email: res.user.email,
+          displayName: res.user.displayName,
+          photoURL: '',
+          getIdToken: async () => res.token || 'demo_token_finconfidence',
+        };
+        localStorage.setItem('finconfidence_demo_user', JSON.stringify(emailUser));
+        setUser(emailUser);
+        setMongoUser(res.user);
+        return emailUser;
+      }
+    } catch (err) {
+      setAuthError(err.message || 'Registration failed.');
+      throw err;
     }
   };
 
@@ -157,7 +166,8 @@ export const AuthProvider = ({ children }) => {
     setAuthError(null);
 
     if (!isFirebaseClientConfigured() || !auth) {
-      const msg = 'Google Sign-In requires Firebase API keys in client/.env. You can use Email Sign-In or 1-Click Demo Mode below!';
+      const msg =
+        'Google Sign-In requires Firebase API keys in client/.env. You can use Email Sign-In or 1-Click Demo Mode below!';
       setAuthError(msg);
       throw new Error(msg);
     }
@@ -178,11 +188,16 @@ export const AuthProvider = ({ children }) => {
       } else if (error.code === 'auth/cancelled-popup-request') {
         friendlyMessage = 'Previous sign-in popup was cancelled.';
       } else if (error.code === 'auth/unauthorized-domain') {
-        friendlyMessage = 'This domain is not authorized in Firebase Console (Auth -> Settings -> Authorized domains).';
+        friendlyMessage =
+          'This domain is not authorized in Firebase Console (Auth -> Settings -> Authorized domains).';
       } else if (error.code === 'auth/network-request-failed') {
         friendlyMessage = 'Network error during sign-in. Please check your internet connection.';
-      } else if (error.code === 'auth/configuration-not-found' || error.code === 'auth/invalid-api-key') {
-        friendlyMessage = 'Invalid Firebase configuration. You can use Email login or 1-Click Demo Mode below!';
+      } else if (
+        error.code === 'auth/configuration-not-found' ||
+        error.code === 'auth/invalid-api-key'
+      ) {
+        friendlyMessage =
+          'Invalid Firebase configuration. You can use Email login or 1-Click Demo Mode below!';
       } else if (error.message) {
         friendlyMessage = error.message;
       }

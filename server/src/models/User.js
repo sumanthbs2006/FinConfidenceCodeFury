@@ -22,6 +22,11 @@ const userSchema = new mongoose.Schema(
       required: true,
       trim: true,
       lowercase: true,
+      index: true,
+    },
+    password: {
+      type: String,
+      default: null,
     },
     displayName: {
       type: String,
@@ -30,6 +35,15 @@ const userSchema = new mongoose.Schema(
     photoURL: {
       type: String,
       default: '',
+    },
+    googleId: {
+      type: String,
+      default: null,
+    },
+    authProvider: {
+      type: String,
+      enum: ['google', 'local', 'demo'],
+      default: 'local',
     },
     riskProfile: {
       type: String,
