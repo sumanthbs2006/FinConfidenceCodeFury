@@ -1,0 +1,193 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { apiClient } from '../lib/apiClient';
+import {
+  Bot,
+  User,
+  Send,
+  X,
+  Sparkles,
+  HelpCircle,
+  TrendingUp,
+  Target,
+  CreditCard,
+} from 'lucide-react';
+
+const SUGGESTIONS = [
+  'Can I afford to increase my monthly SIP by ₹5,000?',
+  'Is my current portfolio mix too aggressive for my profile?',
+  'How can I optimize my dining spend to reach my house goal faster?',
+  'What should my recommended liquid emergency fund size be?',
+];
+
+export const InsightsChatModal = ({ isOpen, onClose }) => {
+  const [messages, setMessages] = useState([
+    {
+      sender: 'assistant',
+      text: 'Hello! I am your FinConfidence AI Assistant. I have full context of your verified holdings, spend velocity, and goal timelines. How can I help you optimize your wealth today?',
+    },
+  ]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isOpen]);
+
+  if (!isOpen) return null;
+
+  const handleSend = async (questionText = null) => {
+    const textToSend = questionText || input;
+    if (!textToSend.trim() || loading) return;
+
+    const userMessage = { sender: 'user', text: textToSend.trim() };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput('');
+    setLoading(true);
+
+    try {
+      const response = await apiClient.post('/insights/chat', {
+        question: textToSend.trim(),
+        chatHistory: messages.slice(-4),
+      });
+
+      const assistantMessage = {
+        sender: 'assistant',
+        text: response.answer || 'I have analyzed your financial context.',
+      };
+      setMessages((prev) => [...prev, assistantMessage]);
+    } catch (err) {
+      console.error('Chat error:', err);
+      setMessages((prev) => [
+        ...prev,
+        {
+          sender: 'assistant',
+          text: `Apologies, I encountered an issue: ${err.message || 'Please try again.'}`,
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+      <div className="glass-panel w-full max-w-2xl h-[620px] rounded-3xl border border-slate-800 shadow-2xl relative flex flex-col overflow-hidden">
+        {/* Header */}
+        <div className="p-4 sm:p-5 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/60">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <Bot className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <span>FinConfidence AI Assistant</span>
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              </h3>
+              <p className="text-[11px] text-slate-400">Grounded strictly in your portfolio & cash flow telemetry</p>
+            </div>
+          </div>
+
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Message Thread */}
+        <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+          {messages.map((m, idx) => {
+            const isUser = m.sender === 'user';
+            return (
+              <div
+                key={idx}
+                className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
+              >
+                <div
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs ${
+                    isUser
+                      ? 'bg-emerald-500 text-slate-950 font-bold'
+                      : 'bg-slate-800 text-emerald-400 border border-slate-700'
+                  }`}
+                >
+                  {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+                </div>
+
+                <div
+                  className={`p-3.5 rounded-2xl max-w-[85%] leading-relaxed ${
+                    isUser
+                      ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-100 rounded-tr-none'
+                      : 'bg-slate-900/90 border border-slate-800 text-slate-200 rounded-tl-none shadow-md'
+                  }`}
+                >
+                  {m.text}
+                </div>
+              </div>
+            );
+          })}
+
+          {loading && (
+            <div className="flex items-start gap-3">
+              <div className="w-7 h-7 rounded-lg bg-slate-800 text-emerald-400 border border-slate-700 flex items-center justify-center shrink-0">
+                <Bot className="w-4 h-4" />
+              </div>
+              <div className="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 text-slate-400 rounded-tl-none flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-bounce" />
+                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-bounce [animation-delay:0.2s]" />
+                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-bounce [animation-delay:0.4s]" />
+              </div>
+            </div>
+          )}
+
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Suggestion Chips */}
+        <div className="px-4 py-2 border-t border-slate-800/60 bg-slate-900/40 flex items-center gap-2 overflow-x-auto text-[11px]">
+          <span className="text-slate-500 font-semibold uppercase tracking-wider shrink-0 text-[10px]">
+            Suggestions:
+          </span>
+          {SUGGESTIONS.map((s, i) => (
+            <button
+              key={i}
+              onClick={() => handleSend(s)}
+              disabled={loading}
+              className="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 whitespace-nowrap transition-colors shrink-0"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+
+        {/* Input Bar */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSend();
+          }}
+          className="p-3 sm:p-4 border-t border-slate-800/80 bg-slate-900/90 flex items-center gap-2"
+        >
+          <input
+            type="text"
+            placeholder="Ask a question about your portfolio, spend, or goals..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            disabled={loading}
+            className="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-950 border border-slate-800 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50"
+          />
+          <button
+            type="submit"
+            disabled={!input.trim() || loading}
+            className="p-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
