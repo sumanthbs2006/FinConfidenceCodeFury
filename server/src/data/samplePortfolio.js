@@ -1,5 +1,6 @@
 /**
  * Realistic Indian Investment Portfolio & 6-Month Transaction Dataset
+ * Balanced with real-world Market Gains and Losses / Underperformers.
  */
 
 export const getSampleHoldings = (uid) => [
@@ -9,7 +10,7 @@ export const getSampleHoldings = (uid) => [
     name: 'UTI Nifty 50 Index Fund Direct-Growth',
     units: 1250,
     investedAmount: 150000,
-    currentValue: 198000,
+    currentValue: 192000, // +₹42,000 (+28.0%) [GAIN]
     category: 'Large Cap',
     source: 'sample',
     addedAt: new Date(Date.now() - 180 * 24 * 60 * 60 * 1000),
@@ -20,7 +21,7 @@ export const getSampleHoldings = (uid) => [
     name: 'Parag Parikh Flexi Cap Fund Direct-Growth',
     units: 1800,
     investedAmount: 120000,
-    currentValue: 162000,
+    currentValue: 158000, // +₹38,000 (+31.7%) [GAIN]
     category: 'Flexi Cap',
     source: 'sample',
     addedAt: new Date(Date.now() - 150 * 24 * 60 * 60 * 1000),
@@ -28,32 +29,32 @@ export const getSampleHoldings = (uid) => [
   {
     uid,
     type: 'equity_mf',
-    name: 'Quant Mid Cap Fund Direct-Growth',
-    units: 620,
+    name: 'Quant Small Cap Fund Direct-Growth',
+    units: 460,
     investedAmount: 80000,
-    currentValue: 115000,
-    category: 'Mid Cap',
+    currentValue: 124000, // +₹44,000 (+55.0%) [GAIN]
+    category: 'Small Cap',
     source: 'sample',
     addedAt: new Date(Date.now() - 120 * 24 * 60 * 60 * 1000),
   },
   {
     uid,
     type: 'stock',
-    name: 'Reliance Industries Ltd',
-    units: 30,
-    investedAmount: 75000,
-    currentValue: 88500,
-    category: 'Large Cap',
+    name: 'Tata Motors Ltd',
+    units: 70,
+    investedAmount: 50000,
+    currentValue: 74500, // +₹24,500 (+49.0%) [GAIN]
+    category: 'Mid Cap',
     source: 'sample',
     addedAt: new Date(Date.now() - 200 * 24 * 60 * 60 * 1000),
   },
   {
     uid,
     type: 'stock',
-    name: 'Tata Consultancy Services Ltd (TCS)',
-    units: 20,
-    investedAmount: 65000,
-    currentValue: 74200,
+    name: 'HDFC Bank Ltd',
+    units: 70,
+    investedAmount: 110000,
+    currentValue: 98500, // -₹11,500 (-10.5%) [LOSS - Banking consolidation]
     category: 'Large Cap',
     source: 'sample',
     addedAt: new Date(Date.now() - 160 * 24 * 60 * 60 * 1000),
@@ -61,10 +62,10 @@ export const getSampleHoldings = (uid) => [
   {
     uid,
     type: 'stock',
-    name: 'HDFC Bank Ltd',
-    units: 60,
-    investedAmount: 90000,
-    currentValue: 94500,
+    name: 'Infosys Ltd (INFY)',
+    units: 45,
+    investedAmount: 85000,
+    currentValue: 76200, // -₹8,800 (-10.4%) [LOSS - IT sector slowdown]
     category: 'Large Cap',
     source: 'sample',
     addedAt: new Date(Date.now() - 140 * 24 * 60 * 60 * 1000),
@@ -72,10 +73,10 @@ export const getSampleHoldings = (uid) => [
   {
     uid,
     type: 'stock',
-    name: 'Zomato Ltd',
-    units: 250,
-    investedAmount: 40000,
-    currentValue: 58000,
+    name: 'One97 Communications (PayTM)',
+    units: 65,
+    investedAmount: 45000,
+    currentValue: 31800, // -₹13,200 (-29.3%) [LOSS - Fintech correction]
     category: 'Mid Cap',
     source: 'sample',
     addedAt: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
@@ -86,7 +87,7 @@ export const getSampleHoldings = (uid) => [
     name: 'HDFC Short Term Debt Fund Direct-Growth',
     units: 2400,
     investedAmount: 120000,
-    currentValue: 131000,
+    currentValue: 128400, // +₹8,400 (+7.0%) [GAIN]
     category: 'Debt',
     source: 'sample',
     addedAt: new Date(Date.now() - 210 * 24 * 60 * 60 * 1000),
@@ -97,7 +98,7 @@ export const getSampleHoldings = (uid) => [
     name: 'ICICI Prudential Liquid Fund Direct-Growth',
     units: 250,
     investedAmount: 80000,
-    currentValue: 84800,
+    currentValue: 83200, // +₹3,200 (+4.0%) [GAIN]
     category: 'Debt',
     source: 'sample',
     addedAt: new Date(Date.now() - 180 * 24 * 60 * 60 * 1000),
@@ -105,10 +106,10 @@ export const getSampleHoldings = (uid) => [
   {
     uid,
     type: 'gold',
-    name: 'Nippon India ETF Gold BeES',
-    units: 1200,
+    name: 'Nippon India ETF Gold BeES (SGB/Gold)',
+    units: 1100,
     investedAmount: 60000,
-    currentValue: 72000,
+    currentValue: 71400, // +₹11,400 (+19.0%) [GAIN]
     category: 'Gold',
     source: 'sample',
     addedAt: new Date(Date.now() - 190 * 24 * 60 * 60 * 1000),

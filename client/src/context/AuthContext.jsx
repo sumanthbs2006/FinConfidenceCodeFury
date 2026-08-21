@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
   signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
   signOut as firebaseSignOut,
   onAuthStateChanged,
 } from 'firebase/auth';
@@ -52,6 +55,85 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Email & Password Sign In
+  const signInWithEmail = async (email, password) => {
+    setAuthError(null);
+
+    if (isFirebaseClientConfigured() && auth) {
+      try {
+        const result = await signInWithEmailAndPassword(auth, email, password);
+        const loggedUser = result.user;
+        localStorage.removeItem('finconfidence_demo_user');
+        setUser(loggedUser);
+        await syncWithBackend(loggedUser);
+        return loggedUser;
+      } catch (error) {
+        console.error('[AuthContext] Email sign in error:', error);
+        let friendlyMessage = error.message;
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+          friendlyMessage = 'Invalid email or password. Please check your credentials.';
+        }
+        setAuthError(friendlyMessage);
+        throw new Error(friendlyMessage);
+      }
+    } else {
+      // Standalone Email session
+      const emailUser = {
+        uid: `email_${email.replace(/[^a-zA-Z0-9]/g, '_')}`,
+        email,
+        displayName: email.split('@')[0],
+        photoURL: '',
+        getIdToken: async () => 'demo_token_finconfidence',
+      };
+      localStorage.setItem('finconfidence_demo_user', JSON.stringify(emailUser));
+      setUser(emailUser);
+      await syncWithBackend(emailUser);
+      return emailUser;
+    }
+  };
+
+  // Email & Password Sign Up
+  const signUpWithEmail = async (email, password, displayName) => {
+    setAuthError(null);
+
+    if (isFirebaseClientConfigured() && auth) {
+      try {
+        const result = await createUserWithEmailAndPassword(auth, email, password);
+        const newUser = result.user;
+        if (displayName) {
+          await updateProfile(newUser, { displayName });
+        }
+        localStorage.removeItem('finconfidence_demo_user');
+        setUser(newUser);
+        await syncWithBackend(newUser);
+        return newUser;
+      } catch (error) {
+        console.error('[AuthContext] Email sign up error:', error);
+        let friendlyMessage = error.message;
+        if (error.code === 'auth/email-already-in-use') {
+          friendlyMessage = 'An account with this email already exists. Please sign in instead.';
+        } else if (error.code === 'auth/weak-password') {
+          friendlyMessage = 'Password should be at least 6 characters.';
+        }
+        setAuthError(friendlyMessage);
+        throw new Error(friendlyMessage);
+      }
+    } else {
+      // Standalone Email sign up
+      const emailUser = {
+        uid: `email_${email.replace(/[^a-zA-Z0-9]/g, '_')}`,
+        email,
+        displayName: displayName || email.split('@')[0],
+        photoURL: '',
+        getIdToken: async () => 'demo_token_finconfidence',
+      };
+      localStorage.setItem('finconfidence_demo_user', JSON.stringify(emailUser));
+      setUser(emailUser);
+      await syncWithBackend(emailUser);
+      return emailUser;
+    }
+  };
+
   // Instant 1-Click Demo Login
   const signInAsDemoUser = async () => {
     setAuthError(null);
@@ -75,7 +157,7 @@ export const AuthProvider = ({ children }) => {
     setAuthError(null);
 
     if (!isFirebaseClientConfigured() || !auth) {
-      const msg = 'Firebase is not configured yet with an API key. You can use 1-Click Demo Mode below to test the full app immediately!';
+      const msg = 'Google Sign-In requires Firebase API keys in client/.env. You can use Email Sign-In or 1-Click Demo Mode below!';
       setAuthError(msg);
       throw new Error(msg);
     }
@@ -100,7 +182,7 @@ export const AuthProvider = ({ children }) => {
       } else if (error.code === 'auth/network-request-failed') {
         friendlyMessage = 'Network error during sign-in. Please check your internet connection.';
       } else if (error.code === 'auth/configuration-not-found' || error.code === 'auth/invalid-api-key') {
-        friendlyMessage = 'Invalid Firebase configuration. You can use 1-Click Demo Mode below to test the app!';
+        friendlyMessage = 'Invalid Firebase configuration. You can use Email login or 1-Click Demo Mode below!';
       } else if (error.message) {
         friendlyMessage = error.message;
       }
@@ -129,7 +211,7 @@ export const AuthProvider = ({ children }) => {
   const clearError = () => setAuthError(null);
 
   useEffect(() => {
-    // 1. Check for stored demo user session
+    // 1. Check for stored demo/email user session
     const storedDemo = localStorage.getItem('finconfidence_demo_user');
     if (storedDemo) {
       try {
@@ -167,6 +249,8 @@ export const AuthProvider = ({ children }) => {
     loading,
     authError,
     signInWithGoogle,
+    signInWithEmail,
+    signUpWithEmail,
     signInAsDemoUser,
     signOutUser,
     refreshMongoUser,
