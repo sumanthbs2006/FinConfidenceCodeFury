@@ -134,6 +134,8 @@ class MemoryCollection {
     if (doc) {
       if (update.$set) {
         Object.assign(doc, update.$set);
+      } else {
+        Object.assign(doc, update);
       }
       doc.updatedAt = new Date();
       return doc;
@@ -141,10 +143,27 @@ class MemoryCollection {
     return null;
   }
 
+  async findOneAndDelete(filter = {}) {
+    const idx = this.items.findIndex((item) => {
+      for (const key of Object.keys(filter)) {
+        if (item[key] !== filter[key]) return false;
+      }
+      return true;
+    });
+    if (idx !== -1) {
+      return this.items.splice(idx, 1)[0];
+    }
+    return null;
+  }
+
   async findByIdAndUpdate(id, update, options = {}) {
     const doc = this.items.find((i) => i._id === id || i.id === id);
-    if (doc && update.$set) {
-      Object.assign(doc, update.$set);
+    if (doc) {
+      if (update.$set) {
+        Object.assign(doc, update.$set);
+      } else {
+        Object.assign(doc, update);
+      }
       doc.updatedAt = new Date();
     }
     return doc;

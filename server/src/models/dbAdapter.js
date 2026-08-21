@@ -42,10 +42,18 @@ export const DBGoal = {
     return list.find((g) => g._id === id || g.id === id) || null;
   },
   create: (doc) => (isConnected() ? Goal.create(doc) : memoryStore.goals.create(doc)),
+  findOneAndUpdate: (filter, update, options = {}) =>
+    isConnected()
+      ? Goal.findOneAndUpdate(filter, update, options)
+      : memoryStore.goals.findOneAndUpdate(filter, update, options),
   findByIdAndUpdate: (id, update, options = {}) =>
     isConnected()
       ? Goal.findByIdAndUpdate(id, update, options)
       : memoryStore.goals.findByIdAndUpdate(id, update, options),
+  findOneAndDelete: (filter = {}) =>
+    isConnected()
+      ? Goal.findOneAndDelete(filter)
+      : memoryStore.goals.findOneAndDelete(filter),
   findByIdAndDelete: (id) =>
     isConnected() ? Goal.findByIdAndDelete(id) : memoryStore.goals.findByIdAndDelete(id),
   deleteMany: (filter = {}) => (isConnected() ? Goal.deleteMany(filter) : memoryStore.goals.deleteMany(filter)),

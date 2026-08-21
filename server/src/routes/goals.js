@@ -199,11 +199,6 @@ router.put('/:id', verifyAuth, async (req, res, next) => {
       });
     }
 
-    const goal = await Goal.findOne({ _id: id, uid });
-    if (!goal) {
-      return res.status(404).json({ error: 'Goal not found or access denied.' });
-    }
-
     const { name, category, targetAmount, targetDate, currentAllocated } = parseResult.data;
     const user = await User.findOne({ uid });
     const assumedAnnualReturn = getReturnRateForProfile(user?.riskProfile);
@@ -215,28 +210,39 @@ router.put('/:id', verifyAuth, async (req, res, next) => {
       annualReturnRate: assumedAnnualReturn,
     });
 
-    goal.name = name;
-    goal.category = category;
-    goal.targetAmount = targetAmount;
-    goal.targetDate = new Date(targetDate);
-    goal.currentAllocated = currentAllocated;
-    goal.assumedAnnualReturn = assumedAnnualReturn;
-    goal.requiredMonthlySip = math.requiredMonthlySip;
+    const updatedGoal = await Goal.findOneAndUpdate(
+      { _id: id, uid },
+      {
+        $set: {
+          name,
+          category,
+          targetAmount,
+          targetDate: new Date(targetDate),
+          currentAllocated,
+          assumedAnnualReturn,
+          requiredMonthlySip: math.requiredMonthlySip,
+          updatedAt: new Date(),
+        },
+      },
+      { new: true }
+    );
 
-    await goal.save();
+    if (!updatedGoal) {
+      return res.status(404).json({ error: 'Goal not found or access denied.' });
+    }
 
     return res.status(200).json({
       success: true,
       message: 'Goal updated successfully!',
       goal: {
-        id: goal._id,
-        name: goal.name,
-        category: goal.category,
-        targetAmount: goal.targetAmount,
-        targetDate: goal.targetDate,
-        currentAllocated: goal.currentAllocated,
-        assumedAnnualReturn: goal.assumedAnnualReturn,
-        requiredMonthlySip: goal.requiredMonthlySip,
+        id: updatedGoal._id,
+        name: updatedGoal.name,
+        category: updatedGoal.category,
+        targetAmount: updatedGoal.targetAmount,
+        targetDate: updatedGoal.targetDate,
+        currentAllocated: updatedGoal.currentAllocated,
+        assumedAnnualReturn: updatedGoal.assumedAnnualReturn,
+        requiredMonthlySip: updatedGoal.requiredMonthlySip,
         monthsRemaining: math.monthsRemaining,
         projectedFinalValue: math.projectedFinalValue,
         projectedWealthGain: math.projectedWealthGain,
