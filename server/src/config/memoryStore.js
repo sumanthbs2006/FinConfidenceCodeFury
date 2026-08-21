@@ -1,7 +1,62 @@
 /**
- * FinConfidence In-Memory Database Store
- * Seamlessly provides persistence when MongoDB is not running locally.
+ * FinConfidence In-Memory Database Store with Chainable Query Support
+ * Provides 1:1 compatibility with Mongoose query chaining (.sort(), .limit(), etc.)
  */
+
+class MemoryQuery {
+  constructor(itemsPromise) {
+    this.promise = Promise.resolve(itemsPromise);
+    this.sortCriteria = null;
+    this.limitCount = null;
+  }
+
+  sort(criteria) {
+    this.sortCriteria = criteria;
+    return this;
+  }
+
+  limit(n) {
+    this.limitCount = n;
+    return this;
+  }
+
+  async exec() {
+    let items = await this.promise;
+    items = [...items];
+
+    if (this.sortCriteria && typeof this.sortCriteria === 'object') {
+      const entries = Object.entries(this.sortCriteria);
+      if (entries.length > 0) {
+        const [field, direction] = entries[0];
+        const dir = direction === 'asc' || direction === 1 ? 1 : -1;
+        items.sort((a, b) => {
+          const valA = a[field];
+          const valB = b[field];
+          if (valA === undefined) return 1;
+          if (valB === undefined) return -1;
+          if (valA < valB) return -1 * dir;
+          if (valA > valB) return 1 * dir;
+          return 0;
+        });
+      }
+    }
+
+    if (typeof this.limitCount === 'number') {
+      items = items.slice(0, this.limitCount);
+    }
+
+    return items;
+  }
+
+  // Thenable so `await Query` works directly
+  then(resolve, reject) {
+    return this.exec().then(resolve, reject);
+  }
+
+  catch(reject) {
+    return this.exec().catch(reject);
+  }
+}
 
 class MemoryCollection {
   constructor(name) {
@@ -9,18 +64,24 @@ class MemoryCollection {
     this.items = [];
   }
 
-  async find(filter = {}) {
-    return this.items.filter((item) => {
+  find(filter = {}) {
+    const matched = this.items.filter((item) => {
       for (const key of Object.keys(filter)) {
         if (item[key] !== filter[key]) return false;
       }
       return true;
     });
+    return new MemoryQuery(matched);
   }
 
-  async findOne(filter = {}) {
-    const list = await this.find(filter);
-    return list[0] || null;
+  findOne(filter = {}) {
+    const matched = this.items.find((item) => {
+      for (const key of Object.keys(filter)) {
+        if (item[key] !== filter[key]) return false;
+      }
+      return true;
+    });
+    return new MemoryQuery(matched ? [matched] : []).then((list) => list[0] || null);
   }
 
   async create(doc) {
@@ -46,7 +107,13 @@ class MemoryCollection {
   }
 
   async findOneAndUpdate(filter, update, options = {}) {
-    let doc = await this.findOne(filter);
+    let doc = this.items.find((item) => {
+      for (const key of Object.keys(filter)) {
+        if (item[key] !== filter[key]) return false;
+      }
+      return true;
+    });
+
     if (!doc && options.upsert) {
       const initial = {
         _id: `mem_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,

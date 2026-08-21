@@ -12,6 +12,7 @@ import { LoadSampleDataButton } from '../components/LoadSampleDataButton';
 import { RiskMismatchBanner } from '../components/RiskMismatchBanner';
 import { InsightsCard } from '../components/InsightsCard';
 import { InsightsChatModal } from '../components/InsightsChatModal';
+import { LiveMarketTicker } from '../components/LiveMarketTicker';
 import {
   Wallet,
   TrendingUp,
@@ -124,6 +125,9 @@ export const Dashboard = () => {
   return (
     <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
       <TopNav />
+
+      {/* Real-time Live Market Ticker for Indian Stocks, Mutual Funds & Indices */}
+      <LiveMarketTicker onMarketTick={fetchPortfolioData} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Risk Mismatch Alert Banner */}
@@ -312,19 +316,19 @@ export const Dashboard = () => {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={() => setIsAddHoldingOpen(true)}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-xl shadow-emerald-500/20 active:scale-[0.98] transition-all"
-              >
-                <PlusCircle className="w-4 h-4" />
-                <span>Add First Holding</span>
-              </button>
-
               <LoadSampleDataButton
                 onSuccess={fetchPortfolioData}
                 className="w-full sm:w-auto px-6 py-3 text-sm"
               />
+
+              <button
+                type="button"
+                onClick={() => setIsAddHoldingOpen(true)}
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-700 transition-all"
+              >
+                <PlusCircle className="w-4 h-4 text-emerald-400" />
+                <span>Add Holding Manually</span>
+              </button>
 
               <button
                 type="button"

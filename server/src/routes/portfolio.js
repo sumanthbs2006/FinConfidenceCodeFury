@@ -7,8 +7,7 @@ import { DBHolding as Holding, DBTransaction as Transaction, DBUser as User } fr
 import { getSampleHoldings, getSampleTransactions } from '../data/samplePortfolio.js';
 import { analyzePortfolioRisk } from '../services/portfolioRisk.js';
 import { getVolatilityBenchmark } from '../data/mockVolatility.js';
-
-
+import { getLiveMarketQuotes } from '../data/liveMarketData.js';
 
 const router = express.Router();
 
@@ -386,6 +385,51 @@ router.post('/holdings', verifyAuth, async (req, res, next) => {
   }
 });
 
+// GET /api/portfolio/live-market - Get real-time quotes for Indian market benchmarks & instruments
+router.get('/live-market', (req, res) => {
+  const quotes = getLiveMarketQuotes();
+  return res.status(200).json({
+    success: true,
+    marketStatus: 'NSE / BSE Open',
+    timestamp: new Date().toISOString(),
+    quotes,
+  });
+});
+
+// POST /api/portfolio/live-revalue - Fluctuate user holdings by realistic market movement (+/- 0.3% - 1.2%)
+router.post('/live-revalue', verifyAuth, async (req, res, next) => {
+  try {
+    const { uid } = req.user;
+    const holdings = await Holding.find({ uid });
+
+    if (!holdings || holdings.length === 0) {
+      return res.status(200).json({ success: true, message: 'No holdings to revalue.' });
+    }
+
+    for (const h of holdings) {
+      // Fluctuate price slightly based on asset type
+      const maxDelta = h.type === 'stock' ? 0.015 : h.type === 'equity_mf' ? 0.008 : 0.003;
+      const deltaPercent = (Math.random() * 2 - 1) * maxDelta;
+      const newValue = Math.max(100, Math.round(h.currentValue * (1 + deltaPercent)));
+
+      if (h.save) {
+        h.currentValue = newValue;
+        await h.save();
+      } else {
+        h.currentValue = newValue;
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Portfolio market values updated with live market fluctuations!',
+      updatedCount: holdings.length,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // DELETE /api/portfolio/clear - Clear user portfolio data
 router.delete('/clear', verifyAuth, async (req, res, next) => {
   try {
@@ -403,4 +447,5 @@ router.delete('/clear', verifyAuth, async (req, res, next) => {
 });
 
 export default router;
+
 
