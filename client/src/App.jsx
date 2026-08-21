@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
@@ -18,33 +18,44 @@ import { Onboarding } from './pages/Onboarding';
 import { RiskResult } from './pages/RiskResult';
 import { Settings } from './pages/Settings';
 
-// Automatically returns user to Wealth Office (/dashboard) on browser page refresh
+// Global flag ensuring refresh check runs strictly ONCE on page load
+let hasHandledInitialReload = false;
+
 function RefreshResetToWealthOffice({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    const navEntries = window.performance?.getEntriesByType?.('navigation');
-    const isReload =
-      (navEntries && navEntries[0]?.type === 'reload') ||
-      window.performance?.navigation?.type === 1;
+    // Only check reload once per browser page lifecycle
+    if (hasHandledInitialReload) return;
+    hasHandledInitialReload = true;
 
-    const publicOrOnboardingPaths = [
-      '/',
-      '/login',
-      '/register',
-      '/onboarding',
-      '/risk-result',
-    ];
+    try {
+      const navEntries = window.performance?.getEntriesByType?.('navigation');
+      const isReload =
+        (navEntries && navEntries[0]?.type === 'reload') ||
+        window.performance?.navigation?.type === 1;
 
-    if (
-      isReload &&
-      !publicOrOnboardingPaths.includes(location.pathname) &&
-      location.pathname !== '/dashboard'
-    ) {
-      navigate('/dashboard', { replace: true });
+      const publicOrOnboardingPaths = [
+        '/',
+        '/login',
+        '/register',
+        '/onboarding',
+        '/risk-result',
+      ];
+
+      // If browser was hard-refreshed and user is on a sub-page, reset to Wealth Office
+      if (
+        isReload &&
+        !publicOrOnboardingPaths.includes(location.pathname) &&
+        location.pathname !== '/dashboard'
+      ) {
+        navigate('/dashboard', { replace: true });
+      }
+    } catch (e) {
+      console.warn('Navigation check error:', e);
     }
-  }, [navigate, location.pathname]);
+  }, []); // Run ONLY once on initial mount, never on client-side route transitions
 
   return children;
 }
