@@ -517,7 +517,104 @@ router.post('/cashflow/update', verifyAuth, async (req, res, next) => {
       monthlyIncome,
       monthlyExpenses,
       monthlySip,
-      netSavings: monthlyIncome - monthlyExpenses - monthlySip,
+// POST /api/portfolio/networth/set - Configure initial total net worth and base asset distribution
+const setNetWorthSchema = z.object({
+  totalNetWorth: z.coerce.number().positive('Total net worth must be greater than 0'),
+  totalInvested: z.coerce.number().min(0).optional(),
+  distribution: z
+    .object({
+      equityMfPercent: z.coerce.number().default(50),
+      stocksPercent: z.coerce.number().default(25),
+      debtPercent: z.coerce.number().default(15),
+      goldPercent: z.coerce.number().default(10),
+    })
+    .optional(),
+});
+
+router.post('/networth/set', verifyAuth, async (req, res, next) => {
+  try {
+    const { uid } = req.user;
+    const parseResult = setNetWorthSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({
+        error: 'Invalid net worth data',
+        details: parseResult.error.errors,
+      });
+    }
+
+    const { totalNetWorth, distribution } = parseResult.data;
+    const totalInvested = parseResult.data.totalInvested !== undefined
+      ? parseResult.data.totalInvested
+      : Math.round(totalNetWorth * 0.85);
+
+    const user = await User.findOne({ uid });
+    const profile = user?.riskProfile || 'Balanced';
+
+    // Clear existing holdings & seed initial portfolio matching the entered net worth
+    await Holding.deleteMany({ uid });
+
+    const mfP = (distribution?.equityMfPercent ?? 50) / 100;
+    const stP = (distribution?.stocksPercent ?? 25) / 100;
+    const dbP = (distribution?.debtPercent ?? 15) / 100;
+    const gdP = (distribution?.goldPercent ?? 10) / 100;
+
+    const invRatio = totalNetWorth > 0 ? totalInvested / totalNetWorth : 1;
+
+    const newHoldings = [
+      {
+        uid,
+        name: 'Core Diversified Equity Mutual Funds',
+        type: 'equity_mf',
+        category: 'Flexi Cap',
+        units: 1000,
+        currentValue: Math.round(totalNetWorth * mfP),
+        investedAmount: Math.round(totalNetWorth * mfP * invRatio),
+        source: 'Initial Setup',
+        createdAt: new Date(),
+      },
+      {
+        uid,
+        name: 'Direct Equities & Bluechip Shares',
+        type: 'stock',
+        category: 'Large Cap',
+        units: 100,
+        currentValue: Math.round(totalNetWorth * stP),
+        investedAmount: Math.round(totalNetWorth * stP * invRatio),
+        source: 'Initial Setup',
+        createdAt: new Date(),
+      },
+      {
+        uid,
+        name: 'Fixed Deposits & Capital Preservation Debt',
+        type: 'debt_mf',
+        category: 'Debt',
+        units: 1,
+        currentValue: Math.round(totalNetWorth * dbP),
+        investedAmount: Math.round(totalNetWorth * dbP * invRatio),
+        source: 'Initial Setup',
+        createdAt: new Date(),
+      },
+      {
+        uid,
+        name: 'Sovereign Gold Bonds & Precious Metals',
+        type: 'gold',
+        category: 'Gold',
+        units: 10,
+        currentValue: Math.round(totalNetWorth * gdP),
+        investedAmount: Math.round(totalNetWorth * gdP * invRatio),
+        source: 'Initial Setup',
+        createdAt: new Date(),
+      },
+    ].filter((h) => h.currentValue > 0);
+
+    await Holding.insertMany(newHoldings);
+
+    return res.status(200).json({
+      success: true,
+      message: `Initial net worth of ₹${totalNetWorth.toLocaleString('en-IN')} configured successfully!`,
+      totalNetWorth,
+      totalInvested,
+      holdingsCount: newHoldings.length,
     });
   } catch (error) {
     next(error);
@@ -525,5 +622,6 @@ router.post('/cashflow/update', verifyAuth, async (req, res, next) => {
 });
 
 export default router;
+
 
 

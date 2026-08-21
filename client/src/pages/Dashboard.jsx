@@ -11,6 +11,7 @@ import { LoadSampleDataButton } from '../components/LoadSampleDataButton';
 import { RiskMismatchBanner } from '../components/RiskMismatchBanner';
 import { InsightsChatModal } from '../components/InsightsChatModal';
 import { LiveMarketTicker } from '../components/LiveMarketTicker';
+import { SetNetWorthModal } from '../components/SetNetWorthModal';
 import {
   Wallet,
   TrendingUp,
@@ -27,6 +28,7 @@ import {
   Info,
   Trash2,
   Bot,
+  Edit3,
 } from 'lucide-react';
 
 const formatINR = (val) => {
@@ -47,6 +49,7 @@ export const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isSetNetWorthModalOpen, setIsSetNetWorthModalOpen] = useState(false);
   const [clearingData, setClearingData] = useState(false);
 
   const fetchPortfolioData = useCallback(async () => {
@@ -61,8 +64,8 @@ export const Dashboard = () => {
       if (summaryRes?.success) setSummary(summaryRes.summary);
       if (holdingsRes?.success) setHoldings(holdingsRes.holdings);
       if (riskRes?.success) setRiskData(riskRes);
-    } catch (error) {
-      console.error('Error fetching dashboard portfolio data:', error);
+    } catch (err) {
+      console.error('Failed to load portfolio data:', err);
     } finally {
       setLoading(false);
     }
@@ -73,21 +76,16 @@ export const Dashboard = () => {
   }, [fetchPortfolioData]);
 
   const handleClearPortfolio = async () => {
-    if (
-      !window.confirm(
-        'Are you sure you want to clear your current portfolio and reset to ₹0? This will wipe your holdings and allow you to start fresh.'
-      )
-    ) {
+    if (!window.confirm('Are you sure you want to reset your portfolio and transactions back to zero?')) {
       return;
     }
-
     try {
       setClearingData(true);
       await apiClient.delete('/portfolio/clear');
       await fetchPortfolioData();
     } catch (err) {
       console.error('Failed to clear portfolio:', err);
-      alert('Failed to reset portfolio data.');
+      alert('Failed to clear portfolio.');
     } finally {
       setClearingData(false);
     }
@@ -95,20 +93,25 @@ export const Dashboard = () => {
 
   const getProfileTheme = (profile) => {
     switch (profile) {
-      case 'Aggressive':
-        return {
-          badge: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
-          dot: 'bg-rose-500',
-        };
       case 'Conservative':
         return {
-          badge: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-          dot: 'bg-blue-500',
+          badge: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
+          text: 'text-blue-400',
+        };
+      case 'Balanced':
+        return {
+          badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+          text: 'text-emerald-400',
+        };
+      case 'Aggressive':
+        return {
+          badge: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+          text: 'text-amber-400',
         };
       default:
         return {
-          badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-          dot: 'bg-emerald-500',
+          badge: 'bg-slate-700/40 text-slate-400 border-slate-600/40',
+          text: 'text-slate-400',
         };
     }
   };
@@ -119,33 +122,43 @@ export const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+      {/* Universal Top Navigation */}
       <TopNav onRefreshData={fetchPortfolioData} />
 
-      {/* Real-Time Indian Stock & Mutual Fund Market Ticker */}
+      {/* Live Financial Market Quotes Ticker */}
       <LiveMarketTicker onMarketTick={fetchPortfolioData} />
 
+      {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Risk Mismatch Alert Banner */}
-        {riskData && <RiskMismatchBanner riskData={riskData} />}
+        {/* Risk Mismatch Notification Banner */}
+        {riskData && riskData.hasMismatch && (
+          <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-300">
+            <RiskMismatchBanner
+              userProfile={riskData.userProfile}
+              inferredProfile={riskData.inferredProfile}
+              actualEquityPercent={riskData.actualEquityPercent}
+              targetEquityPercent={riskData.targetEquityPercent}
+              deviation={riskData.deviation}
+              summary={riskData.summary}
+            />
+          </div>
+        )}
 
-        {/* Header Title & Clean Action Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        {/* Dashboard Title & Actions Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
-                Wealth Office Overview
+                Wealth Management Suite
               </span>
               <span className="text-xs text-slate-600">•</span>
-              <span className="text-xs text-slate-400">
-                {summary?.hasData ? `${summary.holdingCount} Assets Tracked` : 'No Active Portfolio'}
-              </span>
+              <span className="text-xs text-slate-400">Live Indian Market Feeds</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-0.5">
-              Portfolio Intelligence & Net Worth
+              Portfolio Overview & Analytics
             </h1>
           </div>
 
-          {/* Clean Action Bar */}
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={() => setIsChatOpen(true)}
@@ -182,18 +195,34 @@ export const Dashboard = () => {
 
         {/* 4 Summary Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {/* Card 1: Total Net Worth */}
-          <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
+          {/* Card 1: Total Net Worth (with direct edit / set entry) */}
+          <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between group">
             <div className="flex items-center justify-between text-slate-400 mb-2">
               <span className="text-xs font-medium uppercase tracking-wider">Total Net Worth</span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <button
+                type="button"
+                onClick={() => setIsSetNetWorthModalOpen(true)}
+                className="w-8 h-8 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 hover:border-emerald-500/40 flex items-center justify-center text-emerald-400 transition-all cursor-pointer"
+                title="Configure Net Worth"
+              >
                 <Wallet className="w-4 h-4" />
-              </div>
+              </button>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight">
-                {formatINR(summary?.totalNetWorth || 0)}
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight">
+                  {formatINR(summary?.totalNetWorth || 0)}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsSetNetWorthModalOpen(true)}
+                  className="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
+                >
+                  {(!summary?.totalNetWorth || summary?.totalNetWorth === 0)
+                    ? '+ Enter Net Worth'
+                    : 'Edit'}
+                </button>
+              </div>
               <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1 font-mono">
                 <span>Invested:</span>
                 <span className="text-slate-300 font-semibold">{formatINR(summary?.totalInvested || 0)}</span>
@@ -298,10 +327,19 @@ export const Dashboard = () => {
               Your Wealth Office is Ready to Populate
             </h2>
             <p className="text-sm text-slate-400 max-w-lg mx-auto mt-2 leading-relaxed">
-              Use <strong className="text-amber-300">"Link Demat Apps"</strong> or <strong className="text-emerald-400">"Add Holding"</strong> in the top navigation bar to import your stocks, mutual funds, and live market values.
+              Click <strong className="text-emerald-400">"+ Enter Net Worth"</strong> above, or link your broker using <strong className="text-amber-300">"Link Demat"</strong> in the top navigation bar.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={() => setIsSetNetWorthModalOpen(true)}
+                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all"
+              >
+                <Wallet className="w-4 h-4" />
+                <span>Enter Initial Net Worth</span>
+              </button>
+
               <LoadSampleDataButton onSuccess={fetchPortfolioData} />
             </div>
           </div>
@@ -339,6 +377,13 @@ export const Dashboard = () => {
       <InsightsChatModal
         isOpen={isChatOpen}
         onClose={() => setIsChatOpen(false)}
+      />
+
+      <SetNetWorthModal
+        isOpen={isSetNetWorthModalOpen}
+        onClose={() => setIsSetNetWorthModalOpen(false)}
+        onSuccess={fetchPortfolioData}
+        currentNetWorth={summary?.totalNetWorth || 0}
       />
     </div>
   );
