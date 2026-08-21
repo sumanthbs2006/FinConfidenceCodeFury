@@ -517,6 +517,13 @@ router.post('/cashflow/update', verifyAuth, async (req, res, next) => {
       monthlyIncome,
       monthlyExpenses,
       monthlySip,
+      netSavings: monthlyIncome - monthlyExpenses - monthlySip,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // POST /api/portfolio/networth/set - Configure initial total net worth and base asset distribution
 const setNetWorthSchema = z.object({
   totalNetWorth: z.coerce.number().positive('Total net worth must be greater than 0'),
