@@ -1,4 +1,5 @@
 import { getFirebaseAdmin, isFirebaseReady } from '../config/firebaseAdmin.js';
+import { DBUser as User } from '../models/dbAdapter.js';
 
 export const verifyAuth = async (req, res, next) => {
   try {
@@ -17,20 +18,34 @@ export const verifyAuth = async (req, res, next) => {
       });
     }
 
-    // Support Demo Token for seamless evaluation / testing
-    if (token === 'demo_token_finconfidence' || token.startsWith('demo-')) {
-      req.user = {
-        uid: 'demo_user_123',
-        email: 'demo@finconfidence.com',
-        name: 'Chirag (Demo Investor)',
-        picture: '',
-      };
+    // Support Demo & Email Token per unique user
+    if (token.startsWith('demo_token_') || token.startsWith('demo-') || token === 'demo_token_finconfidence') {
+      let targetUid = 'demo_user_123';
+      if (token.startsWith('demo_token_user_') || token.startsWith('demo_token_google_') || token.startsWith('demo_token_email_')) {
+        targetUid = token.replace('demo_token_', '');
+      }
+
+      const userDoc = await User.findOne({ uid: targetUid });
+      if (userDoc) {
+        req.user = {
+          uid: userDoc.uid,
+          email: userDoc.email,
+          name: userDoc.displayName || 'Investor',
+          picture: userDoc.photoURL || '',
+        };
+      } else {
+        req.user = {
+          uid: targetUid,
+          email: `${targetUid}@finconfidence.com`,
+          name: 'Investor',
+          picture: '',
+        };
+      }
       return next();
     }
 
     // Verify Real Firebase ID Token
     if (!isFirebaseReady()) {
-      // In development mode if serviceAccount is not yet set, provide a fallback session
       if (process.env.NODE_ENV !== 'production') {
         req.user = {
           uid: 'dev_user_123',
@@ -61,7 +76,7 @@ export const verifyAuth = async (req, res, next) => {
   } catch (error) {
     console.error(`[verifyAuth] Token verification failed: ${error.message}`);
     return res.status(401).json({
-      error: 'Unauthorized: Invalid, expired, or revoked Firebase token.',
+      error: 'Unauthorized: Invalid, expired, or revoked token.',
       details: process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }

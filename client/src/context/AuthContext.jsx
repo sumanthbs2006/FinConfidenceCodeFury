@@ -34,13 +34,15 @@ export const AuthProvider = ({ children }) => {
       }
     } catch (err) {
       console.warn('[AuthContext] Backend sync notice:', err.message);
-      setMongoUser({
+      const fallback = {
         uid: targetUser.uid,
         email: targetUser.email,
         displayName: targetUser.displayName,
         photoURL: targetUser.photoURL,
         riskProfile: null,
-      });
+      };
+      setMongoUser(fallback);
+      return fallback;
     }
     return null;
   };
@@ -51,10 +53,12 @@ export const AuthProvider = ({ children }) => {
       const response = await apiClient.get('/auth/me');
       if (response && response.user) {
         setMongoUser(response.user);
+        return response.user;
       }
     } catch (err) {
       console.error('[AuthContext] Failed to refresh user profile:', err);
     }
+    return null;
   };
 
   // Email & Password Sign In
@@ -68,8 +72,8 @@ export const AuthProvider = ({ children }) => {
         const loggedUser = result.user;
         localStorage.removeItem('finconfidence_demo_user');
         setUser(loggedUser);
-        await syncWithBackend(loggedUser);
-        return loggedUser;
+        const synced = await syncWithBackend(loggedUser);
+        return { user: loggedUser, profile: synced };
       } catch (error) {
         console.error('[AuthContext] Firebase email sign in error:', error);
       }
@@ -84,12 +88,12 @@ export const AuthProvider = ({ children }) => {
           email: res.user.email,
           displayName: res.user.displayName,
           photoURL: res.user.photoURL || '',
-          getIdToken: async () => res.token || 'demo_token_finconfidence',
+          getIdToken: async () => `demo_token_${res.user.uid}`,
         };
         localStorage.setItem('finconfidence_demo_user', JSON.stringify(emailUser));
         setUser(emailUser);
         setMongoUser(res.user);
-        return emailUser;
+        return { user: emailUser, profile: res.user };
       }
     } catch (err) {
       setAuthError(err.message || 'Login failed.');
@@ -97,7 +101,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Email & Password Sign Up
+  // Email & Password Sign Up (New Account -> Forces Quiz)
   const signUpWithEmail = async (email, password, displayName) => {
     setAuthError(null);
 
@@ -111,8 +115,8 @@ export const AuthProvider = ({ children }) => {
         }
         localStorage.removeItem('finconfidence_demo_user');
         setUser(newUser);
-        await syncWithBackend(newUser);
-        return newUser;
+        const synced = await syncWithBackend(newUser);
+        return { user: newUser, profile: synced };
       } catch (error) {
         console.error('[AuthContext] Firebase email sign up error:', error);
       }
@@ -132,12 +136,12 @@ export const AuthProvider = ({ children }) => {
           email: res.user.email,
           displayName: res.user.displayName,
           photoURL: '',
-          getIdToken: async () => res.token || 'demo_token_finconfidence',
+          getIdToken: async () => `demo_token_${res.user.uid}`,
         };
         localStorage.setItem('finconfidence_demo_user', JSON.stringify(emailUser));
         setUser(emailUser);
         setMongoUser(res.user);
-        return emailUser;
+        return { user: emailUser, profile: res.user };
       }
     } catch (err) {
       setAuthError(err.message || 'Registration failed.');
@@ -154,13 +158,13 @@ export const AuthProvider = ({ children }) => {
       displayName: 'Chirag (Demo Investor)',
       photoURL: '',
       isDemo: true,
-      getIdToken: async () => 'demo_token_finconfidence',
+      getIdToken: async () => 'demo_token_demo_user_123',
     };
 
     localStorage.setItem('finconfidence_demo_user', JSON.stringify(demoUser));
     setUser(demoUser);
-    await syncWithBackend(demoUser);
-    return demoUser;
+    const synced = await syncWithBackend(demoUser);
+    return { user: demoUser, profile: synced };
   };
 
   // Google Sign-In (Direct Google OAuth & GIS Support)
@@ -174,8 +178,8 @@ export const AuthProvider = ({ children }) => {
         const loggedUser = result.user;
         localStorage.removeItem('finconfidence_demo_user');
         setUser(loggedUser);
-        await syncWithBackend(loggedUser);
-        return loggedUser;
+        const synced = await syncWithBackend(loggedUser);
+        return { user: loggedUser, profile: synced };
       } catch (error) {
         console.warn('[AuthContext] Firebase popup notice:', error.message);
       }
@@ -184,10 +188,11 @@ export const AuthProvider = ({ children }) => {
     // 2. Direct Google OAuth with Client ID
     try {
       const googleUser = await promptGoogleSignIn();
+      googleUser.getIdToken = async () => `demo_token_${googleUser.uid}`;
       localStorage.setItem('finconfidence_demo_user', JSON.stringify(googleUser));
       setUser(googleUser);
-      await syncWithBackend(googleUser);
-      return googleUser;
+      const synced = await syncWithBackend(googleUser);
+      return { user: googleUser, profile: synced };
     } catch (error) {
       console.error('[AuthContext] Google sign in error:', error);
       let friendlyMessage = error.message || 'Google sign-in failed. Please try again.';
@@ -227,7 +232,7 @@ export const AuthProvider = ({ children }) => {
     if (storedDemo) {
       try {
         const parsed = JSON.parse(storedDemo);
-        parsed.getIdToken = async () => 'demo_token_finconfidence';
+        parsed.getIdToken = async () => `demo_token_${parsed.uid}`;
         setUser(parsed);
         syncWithBackend(parsed).finally(() => setLoading(false));
         return;

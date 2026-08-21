@@ -23,6 +23,7 @@ import {
 export const Landing = ({ initialMode = 'signin' }) => {
   const {
     user,
+    mongoUser,
     signInWithGoogle,
     signInWithEmail,
     signUpWithEmail,
@@ -41,6 +42,17 @@ export const Landing = ({ initialMode = 'signin' }) => {
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState('');
 
+  const routeUserAfterAuth = (authResult) => {
+    const profile = authResult?.profile || mongoUser;
+    if (!profile || profile.riskProfile === null) {
+      // New user without calibrated risk profile -> MUST complete the quiz!
+      navigate('/onboarding');
+    } else {
+      // Returning user with completed quiz -> Go directly to Wealth Office!
+      navigate('/dashboard');
+    }
+  };
+
   const handleEmailAuth = async (e) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
@@ -57,12 +69,14 @@ export const Landing = ({ initialMode = 'signin' }) => {
       setLocalError('');
       clearError();
 
+      let result;
       if (authMode === 'signup') {
-        await signUpWithEmail(email.trim(), password, name.trim());
+        result = await signUpWithEmail(email.trim(), password, name.trim());
       } else {
-        await signInWithEmail(email.trim(), password);
+        result = await signInWithEmail(email.trim(), password);
       }
-      navigate('/dashboard');
+
+      routeUserAfterAuth(result);
     } catch (err) {
       if (err.message && (err.message.includes('Invalid email') || err.message.includes('not found'))) {
         setLocalError(`Account not found. Click "Create Account" tab above to register this email with any password!`);
@@ -74,14 +88,13 @@ export const Landing = ({ initialMode = 'signin' }) => {
     }
   };
 
-
   const handleGoogleSignIn = async () => {
     try {
       setSubmitting(true);
       setLocalError('');
       clearError();
-      await signInWithGoogle();
-      navigate('/dashboard');
+      const result = await signInWithGoogle();
+      routeUserAfterAuth(result);
     } catch (err) {
       setLocalError(err.message || 'Google sign in failed');
     } finally {
@@ -94,8 +107,8 @@ export const Landing = ({ initialMode = 'signin' }) => {
       setSubmitting(true);
       setLocalError('');
       clearError();
-      await signInAsDemoUser();
-      navigate('/dashboard');
+      const result = await signInAsDemoUser();
+      routeUserAfterAuth(result);
     } catch (err) {
       setLocalError(err.message || 'Demo sign in failed');
     } finally {
@@ -172,10 +185,10 @@ export const Landing = ({ initialMode = 'signin' }) => {
           {user ? (
             <div className="flex items-center gap-2">
               <button
-                onClick={() => navigate('/dashboard')}
+                onClick={() => routeUserAfterAuth({ profile: mongoUser })}
                 className="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold shadow-md hover:bg-emerald-400 transition-colors"
               >
-                Go to Dashboard
+                {mongoUser?.riskProfile ? 'Go to Dashboard' : 'Complete Quiz'}
               </button>
               <button
                 onClick={handleSignOut}
@@ -226,15 +239,15 @@ export const Landing = ({ initialMode = 'signin' }) => {
           <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-slate-400">
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <span>Personalized Risk Quiz for Every User</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <span>Isolated Portfolios & Goal Memory</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               <span>Real-Time Indian Market Data</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Balanced P&L Simulations</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Bank-Grade Encryption</span>
             </div>
           </div>
         </div>
@@ -247,6 +260,9 @@ export const Landing = ({ initialMode = 'signin' }) => {
               <div className="truncate pr-2">
                 <span className="text-slate-400">Currently logged in as:</span>
                 <p className="font-bold text-white truncate">{user.displayName || user.email}</p>
+                <span className="text-[10px] text-emerald-400 font-mono">
+                  Profile: {mongoUser?.riskProfile ? mongoUser.riskProfile : 'Quiz Pending'}
+                </span>
               </div>
               <button
                 onClick={handleSignOut}
@@ -367,7 +383,7 @@ export const Landing = ({ initialMode = 'signin' }) => {
                   <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
-                    <span>{authMode === 'signup' ? 'Create Account & Sign In' : 'Sign In with Email'}</span>
+                    <span>{authMode === 'signup' ? 'Create Account & Start Quiz' : 'Sign In with Email'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </>
                 )}
