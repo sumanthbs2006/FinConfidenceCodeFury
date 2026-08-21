@@ -15,10 +15,13 @@ function App() {
     <Router>
       <AuthProvider>
         <Routes>
-          {/* Public Landing Page */}
+          {/* Public Landing & Login Pages */}
           <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Landing initialMode="signin" />} />
+          <Route path="/register" element={<Landing initialMode="signup" />} />
 
           {/* Onboarding Risk Quiz */}
+
           <Route
             path="/onboarding"
             element={

@@ -12,7 +12,9 @@ import {
   TrendingUp,
   Clock,
   HelpCircle,
+  LogOut,
 } from 'lucide-react';
+
 
 const DEFAULT_QUESTIONS = [
   {
@@ -89,12 +91,14 @@ const DEFAULT_QUESTIONS = [
 ];
 
 export const Onboarding = () => {
-  const { user, refreshMongoUser } = useAuth();
+  const { user, signOutUser, refreshMongoUser } = useAuth();
   const navigate = useNavigate();
 
   const [questions, setQuestions] = useState(DEFAULT_QUESTIONS);
+  const [thresholds, setThresholds] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [loadingQuestions, setLoadingQuestions] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -193,11 +197,26 @@ export const Onboarding = () => {
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-800">
-          <Clock className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Takes ~2 minutes</span>
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400 bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-800">
+            <Clock className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Takes ~2 minutes</span>
+          </div>
+
+          <button
+            onClick={async () => {
+              await signOutUser();
+              navigate('/login');
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 text-xs font-medium border border-slate-700 transition-colors"
+            title="Log out and return to Login screen"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Log Out</span>
+          </button>
         </div>
       </header>
+
 
       {/* Main Quiz Body */}
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-4 flex flex-col justify-center">

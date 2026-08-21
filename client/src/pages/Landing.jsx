@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   TrendingUp,
@@ -17,31 +17,29 @@ import {
   KeyRound,
   LogIn,
   UserPlus,
+  LogOut,
 } from 'lucide-react';
 
-export const Landing = () => {
+export const Landing = ({ initialMode = 'signin' }) => {
   const {
     user,
     signInWithGoogle,
     signInWithEmail,
     signUpWithEmail,
     signInAsDemoUser,
+    signOutUser,
     authError,
     clearError,
   } = useAuth();
   const navigate = useNavigate();
 
   // Auth Form State
-  const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
+  const [authMode, setAuthMode] = useState(initialMode); // 'signin' | 'signup'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState('');
-
-  if (user) {
-    return <Navigate to="/dashboard" replace />;
-  }
 
   const handleEmailAuth = async (e) => {
     e.preventDefault();
@@ -98,6 +96,12 @@ export const Landing = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSignOut = async () => {
+    await signOutUser();
+    setLocalError('');
+    clearError();
   };
 
   const featureCards = [
@@ -160,14 +164,33 @@ export const Landing = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            onClick={handleDemoSignIn}
-            disabled={submitting}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold border border-emerald-500/30 transition-colors"
-          >
-            <PlayCircle className="w-3.5 h-3.5" />
-            <span>1-Click Demo</span>
-          </button>
+          {user ? (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => navigate('/dashboard')}
+                className="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold shadow-md hover:bg-emerald-400 transition-colors"
+              >
+                Go to Dashboard
+              </button>
+              <button
+                onClick={handleSignOut}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 text-xs font-medium border border-slate-700 transition-colors"
+                title="Sign out of current account"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={handleDemoSignIn}
+              disabled={submitting}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold border border-emerald-500/30 transition-colors"
+            >
+              <PlayCircle className="w-3.5 h-3.5" />
+              <span>1-Click Demo</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -191,7 +214,7 @@ export const Landing = () => {
 
           {/* Subtitle */}
           <p className="mt-5 text-sm sm:text-lg text-slate-400 max-w-xl font-normal leading-relaxed">
-            Stop chasing social media hype and guessing risk. Log in to access risk-profile alignment, goal math, spend diagnostics, and live plain-language AI insights.
+            Stop chasing social media hype and guessing risk. Log in or create an account to access risk-profile alignment, goal math, spend diagnostics, and live plain-language AI insights.
           </p>
 
           {/* Trust Highlights */}
@@ -213,6 +236,22 @@ export const Landing = () => {
 
         {/* Right: Email Login / Sign Up Card */}
         <div className="w-full max-w-md">
+          {/* Active Session Notice */}
+          {user && (
+            <div className="mb-4 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-xs">
+              <div className="truncate pr-2">
+                <span className="text-slate-400">Currently logged in as:</span>
+                <p className="font-bold text-white truncate">{user.displayName || user.email}</p>
+              </div>
+              <button
+                onClick={handleSignOut}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 text-rose-300 hover:bg-slate-700 text-[11px] font-semibold shrink-0"
+              >
+                Log Out
+              </button>
+            </div>
+          )}
+
           <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-2xl relative">
             {/* Mode Switcher Tabs */}
             <div className="flex items-center bg-slate-900/80 p-1 rounded-2xl border border-slate-800 mb-6">
@@ -323,7 +362,7 @@ export const Landing = () => {
                   <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
-                    <span>{authMode === 'signup' ? 'Create Account' : 'Sign In with Email'}</span>
+                    <span>{authMode === 'signup' ? 'Create Account & Sign In' : 'Sign In with Email'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </>
                 )}
