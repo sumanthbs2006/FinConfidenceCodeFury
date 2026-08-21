@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { verifyAuth } from '../middleware/verifyAuth.js';
 import { DBHolding as Holding, DBUser as User } from '../models/dbAdapter.js';
 import { BROKER_CONFIGS } from '../data/mockBrokerData.js';
-import { getLiveIndianMarketQuotes } from '../data/liveMarketData.js';
+import { getLiveMarketQuotes } from '../data/liveMarketData.js';
 
 const router = express.Router();
 
@@ -78,9 +78,9 @@ router.post('/connect', verifyAuth, async (req, res, next) => {
     }
 
     // 1. Fetch live market prices for accurate current valuation
-    const market = getLiveIndianMarketQuotes();
+    const marketQuotes = getLiveMarketQuotes();
     const priceMap = new Map();
-    market.tickers.forEach((t) => {
+    marketQuotes.forEach((t) => {
       priceMap.set(t.symbol, t.price);
     });
 
@@ -161,9 +161,9 @@ router.post('/sync', verifyAuth, async (req, res, next) => {
       });
     }
 
-    const market = getLiveIndianMarketQuotes();
+    const marketQuotes = getLiveMarketQuotes();
     const priceMap = new Map();
-    market.tickers.forEach((t) => {
+    marketQuotes.forEach((t) => {
       priceMap.set(t.symbol, t.price);
     });
 
