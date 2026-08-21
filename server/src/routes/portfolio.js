@@ -425,4 +425,21 @@ router.get('/live-market', (req, res) => {
   });
 });
 
+// POST /api/portfolio/reality-check - Anti-hype Volatility Reality Check helper
+router.post('/reality-check', verifyAuth, (req, res) => {
+  const { name, type, category } = req.body;
+  const benchmark = getVolatilityBenchmark(category, type);
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      holdingName: name || 'Proposed Asset',
+      category: category || 'General',
+      type: type || 'stock',
+      ...benchmark,
+    },
+  });
+});
+
 export default router;
+
