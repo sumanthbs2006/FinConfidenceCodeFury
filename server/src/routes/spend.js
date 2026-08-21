@@ -1,4 +1,5 @@
 import express from 'express';
+import { z } from 'zod';
 import { verifyAuth } from '../middleware/verifyAuth.js';
 import { DBTransaction as Transaction, DBGoal as Goal, DBUser as User } from '../models/dbAdapter.js';
 
@@ -211,4 +212,129 @@ router.get('/transactions', verifyAuth, async (req, res, next) => {
   }
 });
 
+// POST /api/spend/budget/set - Direct Monthly Income, Rent, Groceries, Dining & Expenses entry
+const setBudgetSchema = z.object({
+  monthlySalary: z.coerce.number().min(0, 'Monthly salary must be positive'),
+  rent: z.coerce.number().min(0).default(0),
+  groceries: z.coerce.number().min(0).default(0),
+  dining: z.coerce.number().min(0).default(0),
+  orderIn: z.coerce.number().min(0).default(0),
+  utilities: z.coerce.number().min(0).default(0),
+  transport: z.coerce.number().min(0).default(0),
+  shopping: z.coerce.number().min(0).default(0),
+  sip: z.coerce.number().min(0).default(0),
+});
+
+router.post('/budget/set', verifyAuth, async (req, res, next) => {
+  try {
+    const { uid } = req.user;
+    const parseResult = setBudgetSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({
+        error: 'Invalid budget data',
+        details: parseResult.error.errors,
+      });
+    }
+
+    const {
+      monthlySalary,
+      rent,
+      groceries,
+      dining,
+      orderIn,
+      utilities,
+      transport,
+      shopping,
+      sip,
+    } = parseResult.data;
+
+    const totalExpenses = rent + groceries + dining + orderIn + utilities + transport + shopping + sip;
+    const netSurplus = monthlySalary - totalExpenses;
+
+    // Update user profile with budget breakdown
+    await User.findOneAndUpdate(
+      { uid },
+      {
+        $set: {
+          monthlyIncome: monthlySalary,
+          monthlyExpenses: totalExpenses,
+          monthlySip: sip,
+          budgetBreakdown: {
+            monthlySalary,
+            rent,
+            groceries,
+            dining,
+            orderIn,
+            utilities,
+            transport,
+            shopping,
+            sip,
+          },
+        },
+      },
+      { new: true }
+    );
+
+    // Populate 6 months of historical transactions based on this precise categorized breakdown
+    await Transaction.deleteMany({ uid });
+
+    const newTransactions = [];
+    const now = new Date();
+
+    const expenseCategories = [
+      { name: 'House Rent & Maintenance', category: 'Rent', amount: rent, day: 1 },
+      { name: 'Supermarket Groceries & Essentials', category: 'Groceries', amount: groceries, day: 4 },
+      { name: 'Restaurants & Weekend Dining Out', category: 'Dining', amount: dining, day: 10 },
+      { name: 'Food Delivery & Online Orders (Swiggy/Zomato)', category: 'Dining', amount: orderIn, day: 14 },
+      { name: 'Electricity, Water, Gas & Broadband', category: 'Utilities', amount: utilities, day: 7 },
+      { name: 'Fuel, Cab & Commute Transport', category: 'Transport', amount: transport, day: 12 },
+      { name: 'Apparel, Gadgets & Lifestyle Shopping', category: 'Shopping', amount: shopping, day: 18 },
+      { name: 'Mutual Fund SIP & Long Term Wealth', category: 'Investment SIP', amount: sip, day: 5 },
+    ];
+
+    for (let i = 5; i >= 0; i--) {
+      const monthDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+
+      // Inflow
+      if (monthlySalary > 0) {
+        newTransactions.push({
+          uid,
+          description: 'Monthly Salary / Professional Income',
+          amount: monthlySalary,
+          type: 'inflow',
+          category: 'Income',
+          date: new Date(monthDate.getFullYear(), monthDate.getMonth(), 1),
+        });
+      }
+
+      // Categorized Outflows
+      for (const exp of expenseCategories) {
+        if (exp.amount > 0) {
+          newTransactions.push({
+            uid,
+            description: exp.name,
+            amount: -exp.amount,
+            type: 'outflow',
+            category: exp.category,
+            date: new Date(monthDate.getFullYear(), monthDate.getMonth(), exp.day),
+          });
+        }
+      }
+    }
+
+    await Transaction.insertMany(newTransactions);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Monthly budget and categorized spend saved successfully!',
+      monthlySalary,
+      totalExpenses,
+      netSurplus,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;
+
