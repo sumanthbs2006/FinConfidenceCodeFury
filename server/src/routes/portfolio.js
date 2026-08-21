@@ -63,11 +63,15 @@ router.get('/summary', verifyAuth, async (req, res, next) => {
     const { uid } = req.user;
     await ensureDemoAccountData(uid);
 
+    const user = await User.findOne({ uid });
     const holdings = await Holding.find({ uid });
     const transactions = await Transaction.find({ uid }).sort({ date: 1 });
 
-    const totalInvested = holdings.reduce((sum, h) => sum + (h.investedAmount || 0), 0);
-    const totalNetWorth = holdings.reduce((sum, h) => sum + (h.currentValue || 0), 0);
+    const totalInvestedFromHoldings = holdings.reduce((sum, h) => sum + (h.investedAmount || 0), 0);
+    const totalNetWorthFromHoldings = holdings.reduce((sum, h) => sum + (h.currentValue || 0), 0);
+
+    const totalInvested = holdings.length > 0 ? totalInvestedFromHoldings : (user?.configuredInvested || 0);
+    const totalNetWorth = holdings.length > 0 ? totalNetWorthFromHoldings : (user?.configuredNetWorth || 0);
     const totalGainLoss = totalNetWorth - totalInvested;
     const totalGainLossPercent = totalInvested > 0 ? (totalGainLoss / totalInvested) * 100 : 0;
 
@@ -549,79 +553,24 @@ router.post('/networth/set', verifyAuth, async (req, res, next) => {
       });
     }
 
-    const { totalNetWorth, distribution } = parseResult.data;
+    const { totalNetWorth } = parseResult.data;
     const totalInvested = parseResult.data.totalInvested !== undefined
       ? parseResult.data.totalInvested
       : Math.round(totalNetWorth * 0.85);
 
-    const user = await User.findOne({ uid });
-    const profile = user?.riskProfile || 'Balanced';
-
-    // Clear existing holdings & seed initial portfolio matching the entered net worth
-    await Holding.deleteMany({ uid });
-
-    const mfP = (distribution?.equityMfPercent ?? 50) / 100;
-    const stP = (distribution?.stocksPercent ?? 25) / 100;
-    const dbP = (distribution?.debtPercent ?? 15) / 100;
-    const gdP = (distribution?.goldPercent ?? 10) / 100;
-
-    const invRatio = totalNetWorth > 0 ? totalInvested / totalNetWorth : 1;
-
-    const newHoldings = [
-      {
-        uid,
-        name: 'Core Diversified Equity Mutual Funds',
-        type: 'equity_mf',
-        category: 'Flexi Cap',
-        units: 1000,
-        currentValue: Math.round(totalNetWorth * mfP),
-        investedAmount: Math.round(totalNetWorth * mfP * invRatio),
-        source: 'Initial Setup',
-        createdAt: new Date(),
-      },
-      {
-        uid,
-        name: 'Direct Equities & Bluechip Shares',
-        type: 'stock',
-        category: 'Large Cap',
-        units: 100,
-        currentValue: Math.round(totalNetWorth * stP),
-        investedAmount: Math.round(totalNetWorth * stP * invRatio),
-        source: 'Initial Setup',
-        createdAt: new Date(),
-      },
-      {
-        uid,
-        name: 'Fixed Deposits & Capital Preservation Debt',
-        type: 'debt_mf',
-        category: 'Debt',
-        units: 1,
-        currentValue: Math.round(totalNetWorth * dbP),
-        investedAmount: Math.round(totalNetWorth * dbP * invRatio),
-        source: 'Initial Setup',
-        createdAt: new Date(),
-      },
-      {
-        uid,
-        name: 'Sovereign Gold Bonds & Precious Metals',
-        type: 'gold',
-        category: 'Gold',
-        units: 10,
-        currentValue: Math.round(totalNetWorth * gdP),
-        investedAmount: Math.round(totalNetWorth * gdP * invRatio),
-        source: 'Initial Setup',
-        createdAt: new Date(),
-      },
-    ].filter((h) => h.currentValue > 0);
-
-    await Holding.insertMany(newHoldings);
+    // Save baseline on user profile WITHOUT injecting fake holdings (holdings stay at 0)
+    await User.findOneAndUpdate(
+      { uid },
+      { $set: { configuredNetWorth: totalNetWorth, configuredInvested: totalInvested } },
+      { new: true }
+    );
 
     return res.status(200).json({
       success: true,
       message: `Initial net worth of ₹${totalNetWorth.toLocaleString('en-IN')} configured successfully!`,
       totalNetWorth,
       totalInvested,
-      holdingsCount: newHoldings.length,
+      holdingsCount: 0,
     });
   } catch (error) {
     next(error);

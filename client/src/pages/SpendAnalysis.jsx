@@ -89,16 +89,16 @@ export const SpendAnalysis = () => {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Interactive Live Budget Inputs
-  const [salary, setSalary] = useState(120000);
-  const [rent, setRent] = useState(30000);
-  const [groceries, setGroceries] = useState(16000);
-  const [dining, setDining] = useState(8000);
-  const [orderIn, setOrderIn] = useState(6500);
-  const [utilities, setUtilities] = useState(5000);
-  const [transport, setTransport] = useState(5500);
-  const [shopping, setShopping] = useState(7000);
-  const [sip, setSip] = useState(32000);
+  // Interactive Live Budget Inputs (Default at 0 / empty until user makes changes)
+  const [salary, setSalary] = useState('');
+  const [rent, setRent] = useState('');
+  const [groceries, setGroceries] = useState('');
+  const [dining, setDining] = useState('');
+  const [orderIn, setOrderIn] = useState('');
+  const [utilities, setUtilities] = useState('');
+  const [transport, setTransport] = useState('');
+  const [shopping, setShopping] = useState('');
+  const [sip, setSip] = useState('');
 
   const [savingBudget, setSavingBudget] = useState(false);
   const [budgetSuccessMessage, setBudgetSuccessMessage] = useState('');
@@ -233,7 +233,10 @@ export const SpendAnalysis = () => {
       .sort((a, b) => b.amount - a.amount);
   }, [rent, groceries, dining, orderIn, utilities, transport, shopping, sip, totalMonthlySpend]);
 
-  const topExpense = expenseItems[0] || { category: 'Rent', amount: 0, percentage: 0 };
+  const hasAnyExpense = expenseItems.some((i) => i.amount > 0);
+  const topExpense = hasAnyExpense
+    ? expenseItems.find((i) => i.amount > 0)
+    : { category: 'None Entered Yet', amount: 0, percentage: 0 };
 
   const handleSaveBudget = async (e) => {
     e.preventDefault();
@@ -394,7 +397,9 @@ export const SpendAnalysis = () => {
                 {topExpense.category}
               </p>
               <p className="text-[11px] text-slate-400 mt-1 font-mono">
-                {formatINR(topExpense.amount)} ({topExpense.percentage.toFixed(1)}% of total spend)
+                {hasAnyExpense
+                  ? `${formatINR(topExpense.amount)} (${topExpense.percentage.toFixed(1)}% of total spend)`
+                  : 'Enter expenses below or pick a preset'}
               </p>
             </div>
           </div>
