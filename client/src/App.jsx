@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { Landing } from './pages/Landing';
 import { Dashboard } from './pages/Dashboard';
+import { MyHoldings } from './pages/MyHoldings';
 import { Goals } from './pages/Goals';
 import { SpendAnalysis } from './pages/SpendAnalysis';
 import { Onboarding } from './pages/Onboarding';
@@ -21,7 +22,6 @@ function App() {
           <Route path="/register" element={<Landing initialMode="signup" />} />
 
           {/* Onboarding Risk Quiz */}
-
           <Route
             path="/onboarding"
             element={
@@ -61,6 +61,16 @@ function App() {
             }
           />
 
+          {/* Protected My Holdings & Shares Page */}
+          <Route
+            path="/holdings"
+            element={
+              <ProtectedRoute requireProfile={true}>
+                <MyHoldings />
+              </ProtectedRoute>
+            }
+          />
+
           {/* Protected Goal Planning Page */}
           <Route
             path="/goals"
@@ -71,7 +81,7 @@ function App() {
             }
           />
 
-          {/* Protected Spend Analysis Page Hfigfue*/}
+          {/* Protected Spend Analysis Page */}
           <Route
             path="/spend"
             element={

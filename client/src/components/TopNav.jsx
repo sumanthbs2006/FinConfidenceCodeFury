@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { AddHoldingModal } from './AddHoldingModal';
 import { BrokerConnectModal } from './BrokerConnectModal';
 import {
   TrendingUp,
@@ -17,7 +16,7 @@ import {
   Target,
   LayoutDashboard,
   CreditCard,
-  PlusCircle,
+  Layers,
   Link2,
 } from 'lucide-react';
 
@@ -26,7 +25,6 @@ export const TopNav = ({ onRefreshData }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const [isAddHoldingOpen, setIsAddHoldingOpen] = useState(false);
   const [isBrokerModalOpen, setIsBrokerModalOpen] = useState(false);
 
   const handleSignOut = async () => {
@@ -49,13 +47,8 @@ export const TopNav = ({ onRefreshData }) => {
 
   const navLinks = [
     { label: 'Wealth Office', path: '/dashboard', icon: LayoutDashboard },
+    { label: 'My Holdings', path: '/holdings', icon: Layers },
     { label: 'Goals & SIPs', path: '/goals', icon: Target },
-    {
-      label: 'Add Holding',
-      action: () => setIsAddHoldingOpen(true),
-      icon: PlusCircle,
-      isAction: true,
-    },
     {
       label: 'Link Demat',
       action: () => setIsBrokerModalOpen(true),
@@ -218,23 +211,23 @@ export const TopNav = ({ onRefreshData }) => {
                           <button
                             onClick={() => {
                               setUserDropdownOpen(false);
+                              navigate('/holdings');
+                            }}
+                            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+                          >
+                            <Layers className="w-4 h-4 text-slate-400" />
+                            <span>My Holdings</span>
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              setUserDropdownOpen(false);
                               navigate('/goals');
                             }}
                             className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
                           >
                             <Target className="w-4 h-4 text-slate-400" />
                             <span>Goals & SIPs</span>
-                          </button>
-
-                          <button
-                            onClick={() => {
-                              setUserDropdownOpen(false);
-                              setIsAddHoldingOpen(true);
-                            }}
-                            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
-                          >
-                            <PlusCircle className="w-4 h-4 text-slate-400" />
-                            <span>Add Holding</span>
                           </button>
 
                           <button
@@ -302,23 +295,12 @@ export const TopNav = ({ onRefreshData }) => {
       </header>
 
       {/* Global Modals accessible from navigation */}
-      <AddHoldingModal
-        isOpen={isAddHoldingOpen}
-        onClose={() => setIsAddHoldingOpen(false)}
-        onSuccess={() => {
-          if (onRefreshData) onRefreshData();
-          if (location.pathname !== '/dashboard') {
-            navigate('/dashboard');
-          }
-        }}
-      />
-
       <BrokerConnectModal
         isOpen={isBrokerModalOpen}
         onClose={() => setIsBrokerModalOpen(false)}
         onSuccess={() => {
           if (onRefreshData) onRefreshData();
-          if (location.pathname !== '/dashboard') {
+          if (location.pathname !== '/dashboard' && location.pathname !== '/holdings') {
             navigate('/dashboard');
           }
         }}

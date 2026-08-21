@@ -362,7 +362,7 @@ export const AddHoldingModal = ({ isOpen, onClose, onSuccess }) => {
                     </>
                   ) : (
                     <>
-                      <span>Review Risk Context</span>
+                      <span>Proceed to Risk Review</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -411,11 +411,11 @@ export const AddHoldingModal = ({ isOpen, onClose, onSuccess }) => {
                 {submitting ? (
                   <>
                     <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                    <span>Adding to Portfolio...</span>
+                    <span>Adding Shares...</span>
                   </>
                 ) : (
                   <>
-                    <span>Confirm & Add to Portfolio</span>
+                    <span>Proceed & Add to Portfolio</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -423,6 +423,7 @@ export const AddHoldingModal = ({ isOpen, onClose, onSuccess }) => {
             </div>
           </div>
         )}
+
       </div>
     </div>
   );
