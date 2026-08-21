@@ -10,22 +10,23 @@ import {
   TrendingUp,
   Target,
   CreditCard,
+  RotateCcw,
 } from 'lucide-react';
 
 const SUGGESTIONS = [
   'Can I afford to increase my monthly SIP by ₹5,000?',
+  'I have ₹2,000, which stock or mutual fund should I invest in?',
   'Is my current portfolio mix too aggressive for my profile?',
-  'How can I optimize my dining spend to reach my house goal faster?',
   'What should my recommended liquid emergency fund size be?',
 ];
 
+const INITIAL_MESSAGE = {
+  sender: 'assistant',
+  text: '👋 Hello! I am your FinConfidence AI Assistant.\n\nI can help you analyze your portfolio, plan your SIP goals, check if an investment matches your risk profile, or find ways to optimize your spending.\n\nHow can I help you today? 😊',
+};
+
 export const InsightsChatModal = ({ isOpen, onClose }) => {
-  const [messages, setMessages] = useState([
-    {
-      sender: 'assistant',
-      text: 'Hello! I am your FinConfidence AI Assistant. I have full context of your verified holdings, spend velocity, and goal timelines. How can I help you optimize your wealth today?',
-    },
-  ]);
+  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef(null);
@@ -37,6 +38,11 @@ export const InsightsChatModal = ({ isOpen, onClose }) => {
   }, [messages, isOpen]);
 
   if (!isOpen) return null;
+
+  const handleResetChat = () => {
+    setMessages([INITIAL_MESSAGE]);
+    setInput('');
+  };
 
   const handleSend = async (questionText = null) => {
     const textToSend = questionText || input;
@@ -90,12 +96,22 @@ export const InsightsChatModal = ({ isOpen, onClose }) => {
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={handleResetChat}
+              className="p-1.5 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition-colors"
+              title="Reset conversation"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              title="Close chat"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Message Thread */}
@@ -126,7 +142,6 @@ export const InsightsChatModal = ({ isOpen, onClose }) => {
                 >
                   {m.text}
                 </div>
-
               </div>
             );
           })}
