@@ -18,7 +18,7 @@ import { router as bankAccountsRoutes } from './routes/bankAccounts.js';
 import { notFoundHandler, globalErrorHandler } from './middleware/errorHandler.js';
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 10000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
 // Initialize Services
