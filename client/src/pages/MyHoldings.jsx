@@ -133,7 +133,7 @@ export const MyHoldings = () => {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Page Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
@@ -157,104 +157,6 @@ export const MyHoldings = () => {
             <PlusCircle className="w-4 h-4" />
             <span>Add Holdings / Buy More Stocks</span>
           </button>
-        </div>
-
-        {/* 4 Summary Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {/* Card 1: Total Value */}
-          <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium uppercase tracking-wider">Current Market Value</span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                <Wallet className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <p className="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight">
-                {formatINR(summary?.totalNetWorth || 0)}
-              </p>
-              <p className="text-[11px] text-slate-400 mt-1">
-                Live value of all stocks, mutual funds & FDs
-              </p>
-            </div>
-          </div>
-
-          {/* Card 2: Invested Principal */}
-          <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium uppercase tracking-wider">Total Invested Principal</span>
-              <div className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300">
-                <Layers className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <p className="text-2xl sm:text-3xl font-extrabold text-slate-200 font-mono tracking-tight">
-                {formatINR(summary?.totalInvested || 0)}
-              </p>
-              <p className="text-[11px] text-slate-400 mt-1">
-                Net capital deployed across assets
-              </p>
-            </div>
-          </div>
-
-          {/* Card 3: Total Profit / Loss */}
-          <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium uppercase tracking-wider">Total Return (P&L)</span>
-              <div
-                className={`w-8 h-8 rounded-xl flex items-center justify-center border ${
-                  (summary?.totalGainLoss || 0) >= 0
-                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                    : 'bg-rose-500/10 border-rose-500/20 text-rose-400'
-                }`}
-              >
-                {(summary?.totalGainLoss || 0) >= 0 ? (
-                  <TrendingUp className="w-4 h-4" />
-                ) : (
-                  <TrendingDown className="w-4 h-4" />
-                )}
-              </div>
-            </div>
-            <div>
-              <p
-                className={`text-2xl sm:text-3xl font-extrabold font-mono tracking-tight ${
-                  (summary?.totalGainLoss || 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                }`}
-              >
-                {(summary?.totalGainLoss || 0) >= 0 ? '+' : ''}
-                {formatINR(summary?.totalGainLoss || 0)}
-              </p>
-              <span
-                className={`inline-flex items-center gap-1 text-[11px] font-bold mt-1 px-2 py-0.5 rounded ${
-                  (summary?.totalGainLoss || 0) >= 0
-                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                    : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                }`}
-              >
-                {(summary?.totalGainLoss || 0) >= 0 ? '+' : ''}
-                {(summary?.totalGainLossPercent || 0).toFixed(2)}% Overall Returns
-              </span>
-            </div>
-          </div>
-
-          {/* Card 4: Total Holdings Count */}
-          <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium uppercase tracking-wider">Total Assets</span>
-              <div className="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <p className="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight">
-                {holdings.length}{' '}
-                <span className="text-sm font-normal text-slate-400">Positions</span>
-              </p>
-              <p className="text-[11px] text-slate-400 mt-1">
-                Stocks, Mutual Funds, Debt, Gold
-              </p>
-            </div>
-          </div>
         </div>
 
         {/* Filter Tabs & Search Bar */}
