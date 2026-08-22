@@ -163,6 +163,102 @@
         "shopping": 12000,
         "sip": 60000
       }
+    },
+    {
+      "_id": "id_1787396760114_oia3uf9zw",
+      "createdAt": "2026-08-22T11:06:00.113Z",
+      "updatedAt": "2026-08-22T11:39:56.735Z",
+      "uid": "user_1787380004828_vkpsmp44",
+      "email": "user_1787380004828_vkpsmp44@finconfidence.com",
+      "displayName": "punith",
+      "photoURL": "",
+      "googleId": null,
+      "authProvider": "local",
+      "riskProfile": "Balanced",
+      "riskScore": 55,
+      "riskProfileUpdatedAt": "2026-08-22T11:39:56.735Z",
+      "quizAnswers": [
+        {
+          "questionId": "age",
+          "answerId": "under_25",
+          "text": "Under 25 years"
+        },
+        {
+          "questionId": "income",
+          "answerId": "student_starting",
+          "text": "Student / Early Career (Starting Out)"
+        },
+        {
+          "questionId": "horizon",
+          "answerId": "1_3_yrs",
+          "text": "1 – 3 Years (Short Term)"
+        },
+        {
+          "questionId": "crash_reaction",
+          "answerId": "anxious_hold",
+          "text": "Feel stressed but hold existing funds"
+        },
+        {
+          "questionId": "experience",
+          "answerId": "crypto_fno",
+          "text": "High-frequency trading / Crypto / F&O"
+        },
+        {
+          "questionId": "goal",
+          "answerId": "steady_growth",
+          "text": "Steady wealth accumulation beating inflation"
+        }
+      ],
+      "configuredNetWorth": 100000,
+      "configuredInvested": 85000
+    },
+    {
+      "_id": "id_1787397794445_n1lmprj71",
+      "createdAt": "2026-08-22T11:23:14.444Z",
+      "updatedAt": "2026-08-22T11:40:09.581Z",
+      "uid": "dev_user_123",
+      "email": "dev@finconfidence.com",
+      "displayName": "TonyStark 3000",
+      "photoURL": "https://lh3.googleusercontent.com/a/ACg8ocLuF77h8nmIGecPOaaDl343264l-vleVblpTafQ3NOJiCPmisvi=s96-c",
+      "googleId": null,
+      "authProvider": "local",
+      "riskProfile": "Aggressive",
+      "riskScore": 92,
+      "riskProfileUpdatedAt": "2026-08-22T11:40:04.791Z",
+      "quizAnswers": [
+        {
+          "questionId": "age",
+          "answerId": "under_25",
+          "text": "Under 25 years"
+        },
+        {
+          "questionId": "income",
+          "answerId": "salaried_stable",
+          "text": "Stable Salaried / Professional"
+        },
+        {
+          "questionId": "horizon",
+          "answerId": "more_7_yrs",
+          "text": "7+ Years (Long Term)"
+        },
+        {
+          "questionId": "crash_reaction",
+          "answerId": "buy_dip",
+          "text": "Invest more aggressively (Buy the Dip)"
+        },
+        {
+          "questionId": "experience",
+          "answerId": "direct_equity",
+          "text": "Active stock investor / Mutual Fund veteran"
+        },
+        {
+          "questionId": "goal",
+          "answerId": "aggressive_wealth",
+          "text": "Aggressive wealth multiplication & early retirement"
+        }
+      ],
+      "configuredNetWorth": 5000000,
+      "configuredInvested": 3900000
     }
   ],
   "holdings": [
@@ -346,6 +442,19 @@
       "gainLossPercent": -2.1,
       "source": "Zerodha Kite",
       "notes": "Auto-synced from Zerodha Kite Demat account (Kite/Broker API)"
+    },
+    {
+      "_id": "id_1787396825406_m34cjxez6",
+      "createdAt": "2026-08-22T11:07:05.406Z",
+      "updatedAt": "2026-08-22T11:07:05.406Z",
+      "uid": "user_1787380004828_vkpsmp44",
+      "name": "Tata Motors Passenger Vehicles Ltd.",
+      "type": "stock",
+      "units": 45,
+      "investedAmount": 32760,
+      "currentValue": 48834,
+      "category": "Mid Cap",
+      "source": "Manual Entry"
     }
   ],
   "transactions": [
@@ -2424,7 +2533,27 @@
       "requiredMonthlySip": 0
     }
   ],
-  "insights": [],
+  "insights": [
+    {
+      "_id": "id_1787398661803_f2k5h6bk5",
+      "createdAt": "2026-08-22T11:37:41.803Z",
+      "updatedAt": "2026-08-22T11:37:41.803Z",
+      "uid": "user_1787380004828_vkpsmp44",
+      "text": "Hello! I am FinConfidence AI, your personal wealth management analyst and financial confidence coach. Let's take a close look at your financial snapshot and map out a clear path to growing your wealth securely. \n\nHere is your personalized wealth health report based strictly on your current data:\n\n---\n\n### 1. Executive Summary & Wealth Health\nYou are doing an exceptional job growing your money so far! \n* **Net Worth:** Your total portfolio value stands at **₹48,834**.\n* **Total Invested:** You originally put in **₹32,760**.\n* **Total Gains:** Your investments have generated a massive gain of **₹16,074**, which translates to an incredible **49.1% return**. \n\n---\n\n### 2. Risk Alignment & Asset Mix\nWhile your returns are fantastic, your portfolio structure needs attention:\n* **Current Asset Mix:** **100% of your portfolio is in equities** (specifically tied up in a single stock: *Tata Motors Passenger Vehicles Ltd.* worth ₹48,834).\n* **Target vs. Reality:** Your stated risk profile is **Balanced** (Risk Score 50), which ideally calls for around **55% in equities** and a healthy mix of safer assets like debt or gold for stability. \n* **The Risk:** Having 100% of your money in just one stock means you are exposed to high volatility. If the stock market or that specific sector dips, your entire net worth takes a direct hit.\n\n---\n\n### 3. Cash Flow & Goal Trajectory\n* **Monthly Cash Flow:** Your snapshot shows an average monthly inflow, outflow, and surplus of **₹0**. \n* **Financial Goals:** You currently have **0 active financial goals** or committed monthly SIPs (Systematic Investment Plans) linked in your profile. \n* **The Takeaway:** Without tracking your monthly cash flow or setting defined goals (like an emergency fund, travel, or retirement), it is harder to plan how much you should be investing regularly. Knowing where your money goes each month is the secret to building lasting wealth.\n\n---\n\n### 4. Top 3 Actionable Steps\nTo bring your portfolio in line with your Balanced goals and protect your hard-earned gains, here are three high-impact steps you can take:\n\n1. **Diversify Beyond a Single Stock:** Consider gradually rebalancing your portfolio. Since your current equity exposure is 100% (against your 55% target), look at introducing safer debt instruments or gold into your mix to cushion your portfolio against market swings.\n2. **Track Your Monthly Cash Flow:** Start logging your monthly income and expenses. Even a small monthly surplus can be channeled into disciplined, automated monthly investments.\n3. **Define Your Financial Goals:** Sit down and map out what you are saving for—whether it is an emergency fund covering 3 to 6 months of expenses, a car, or long-term wealth. Attaching a timeline and a target amount to your goals will give your investments clear purpose.\n\n*Disclaimer: This report is designed for educational wealth intelligence and confidence-building, and does not constitute formal certified tax or legal advice.*",
+      "source": "gemini-api (gemini-3.5-flash-lite)",
+      "summarySnapshot": {
+        "totalNetWorth": 48834,
+        "totalInvested": 32760,
+        "equityPercent": 100,
+        "debtPercent": 0,
+        "riskProfile": "Balanced",
+        "activeGoalsCount": 0,
+        "totalMonthlySip": 0,
+        "monthlySurplus": 0
+      },
+      "generatedAt": "2026-08-22T11:37:41.802Z"
+    }
+  ],
   "bankAccounts": [
     {
       "_id": "id_1787373144706_ev3ggjeye",

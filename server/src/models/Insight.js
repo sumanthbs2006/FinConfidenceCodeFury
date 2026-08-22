@@ -23,7 +23,6 @@ const insightSchema = new mongoose.Schema(
     },
     source: {
       type: String,
-      enum: ['gemini-api', 'heuristic-engine'],
       default: 'gemini-api',
     },
     generatedAt: {

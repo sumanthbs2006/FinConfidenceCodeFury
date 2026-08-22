@@ -1,14 +1,19 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getInsightSystemPrompt } from './insightPrompt.js';
 
+let cachedApiKey = null;
 let genAI = null;
 
 const getGeminiClient = () => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey.trim() === '') {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) {
     return null;
   }
-  if (!genAI) {
+  if (!genAI || cachedApiKey !== apiKey) {
+    cachedApiKey = apiKey;
     genAI = new GoogleGenerativeAI(apiKey);
   }
   return genAI;
@@ -268,6 +273,15 @@ Helpful Tips:
 Ask me anything specific like "How should I invest ₹5,000?" or "Can I increase my SIP?"!`;
 };
 
+const SUPPORTED_GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-3-flash-preview',
+  'gemini-3.7-flash',
+  'gemini-3.5-flash',
+  'gemini-3.6-flash',
+];
+
 /**
  * Generates comprehensive AI insights via Gemini API (or Grounded Heuristic)
  */
@@ -281,35 +295,40 @@ export const generateGeminiInsight = async (financialContext) => {
     };
   }
 
-  try {
-    const systemPrompt = getInsightSystemPrompt();
-    const userPrompt = `Here is the user's verified financial snapshot:
+  const systemPrompt = getInsightSystemPrompt();
+  const userPrompt = `Here is the user's verified financial snapshot:
 \`\`\`json
 ${JSON.stringify(financialContext, null, 2)}
 \`\`\`
 
 Generate a clean, easy-to-read wealth report in plain language without messy symbols. Use clean spacing and emojis.`;
 
-    const model = client.getGenerativeModel({
-      model: 'gemini-3.6-flash',
-      systemInstruction: systemPrompt,
-    });
+  for (const modelName of SUPPORTED_GEMINI_MODELS) {
+    try {
+      const model = client.getGenerativeModel({
+        model: modelName,
+        systemInstruction: systemPrompt,
+      });
 
-    const result = await model.generateContent(userPrompt);
-    const response = await result.response;
-    const textContent = response.text();
+      const result = await model.generateContent(userPrompt);
+      const response = await result.response;
+      const textContent = response.text();
 
-    return {
-      text: textContent || generateHeuristicInsight(financialContext),
-      source: 'gemini-api',
-    };
-  } catch (error) {
-    console.error(`[GeminiClient] Gemini API call failed: ${error.message}`);
-    return {
-      text: generateHeuristicInsight(financialContext),
-      source: 'heuristic-engine',
-    };
+      if (textContent) {
+        return {
+          text: textContent,
+          source: `gemini-api (${modelName})`,
+        };
+      }
+    } catch (error) {
+      console.warn(`[GeminiClient] Failed with model ${modelName}: ${error.message}`);
+    }
   }
+
+  return {
+    text: generateHeuristicInsight(financialContext),
+    source: 'heuristic-engine',
+  };
 };
 
 /**
@@ -322,8 +341,7 @@ export const answerFinancialQuestion = async ({ question, financialContext, chat
     return generateIntelligentFinancialAnswer(question, financialContext);
   }
 
-  try {
-    const systemPrompt = `${getInsightSystemPrompt()}
+  const systemPrompt = `${getInsightSystemPrompt()}
 
 You are in interactive Q&A mode.
 IMPORTANT FORMATTING RULE:
@@ -336,33 +354,48 @@ IMPORTANT FORMATTING RULE:
 ${JSON.stringify(financialContext, null, 2)}
 \`\`\``;
 
-    const model = client.getGenerativeModel({
-      model: 'gemini-3.6-flash',
-      systemInstruction: systemPrompt,
-    });
+  // Map chat history to Gemini format (role must be 'user' or 'model')
+  let history = chatHistory.slice(-4).map((m) => ({
+    role: m.sender === 'user' ? 'user' : 'model',
+    parts: [{ text: m.text }],
+  }));
 
-    // Map chat history to Gemini format (role must be 'user' or 'model')
-    let history = chatHistory.slice(-4).map((m) => ({
-      role: m.sender === 'user' ? 'user' : 'model',
-      parts: [{ text: m.text }],
-    }));
-
-    // Gemini requires the first message in the history list to be from the 'user'
-    while (history.length > 0 && history[0].role !== 'user') {
-      history.shift();
-    }
-
-    const chat = model.startChat({
-      history,
-    });
-
-    const result = await chat.sendMessage(question);
-    const response = await result.response;
-    const textContent = response.text();
-
-    return textContent || generateIntelligentFinancialAnswer(question, financialContext);
-  } catch (error) {
-    console.error(`[GeminiClient] Chat error: ${error.message}`);
-    return generateIntelligentFinancialAnswer(question, financialContext);
+  // Gemini requires the first message in the history list to be from the 'user'
+  while (history.length > 0 && history[0].role !== 'user') {
+    history.shift();
   }
+
+  for (const modelName of SUPPORTED_GEMINI_MODELS) {
+    try {
+      const model = client.getGenerativeModel({
+        model: modelName,
+        systemInstruction: systemPrompt,
+      });
+
+      const chat = model.startChat({
+        history,
+      });
+
+      const result = await chat.sendMessage(question);
+      const response = await result.response;
+      const textContent = response.text();
+
+      if (textContent) {
+        return {
+          text: textContent,
+          source: `gemini-api (${modelName})`,
+          model: modelName,
+        };
+      }
+    } catch (error) {
+      console.warn(`[GeminiClient] Chat failed with model ${modelName}: ${error.message}`);
+    }
+  }
+
+  return {
+    text: generateIntelligentFinancialAnswer(question, financialContext),
+    source: 'heuristic-engine',
+    model: null,
+  };
 };
+

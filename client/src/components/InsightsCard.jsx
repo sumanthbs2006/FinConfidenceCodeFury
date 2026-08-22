@@ -178,9 +178,9 @@ export const InsightsCard = ({ onOpenChat }) => {
           <div className="bg-slate-900/50 p-5 rounded-2xl border border-slate-800/80">
             {renderFormattedContent(insight.text)}
 
-            <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-              <span>Source: <strong className="text-slate-400">{insight.source === 'gemini-api' ? 'Google Gemini 1.5 Flash' : 'Heuristic Wealth Engine'}</strong></span>
-              <span>Generated: {new Date(insight.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 font-sans">
+              <span>Source: <strong className="text-emerald-400 font-semibold">{insight.source?.startsWith('gemini') ? `Google Gemini AI ${insight.source.includes('(') ? insight.source.substring(insight.source.indexOf('(')) : ''}` : 'Heuristic Wealth Engine'}</strong></span>
+              <span className="font-mono">Generated: {new Date(insight.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             </div>
           </div>
         ) : (

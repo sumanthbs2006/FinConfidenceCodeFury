@@ -129,6 +129,8 @@ export const InsightsChatModal = ({ isOpen, onClose }) => {
       const assistantMessage = {
         sender: 'assistant',
         text: response.answer || 'I have analyzed your financial context.',
+        source: response.source || 'gemini-api',
+        model: response.model,
       };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (err) {
@@ -155,10 +157,16 @@ export const InsightsChatModal = ({ isOpen, onClose }) => {
               <Bot className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <span>FinConfidence AI Assistant</span>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              </h3>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <span>FinConfidence AI Assistant</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                </h3>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                  <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
+                  <span>Google Gemini AI</span>
+                </span>
+              </div>
               <p className="text-[11px] text-slate-400">Grounded strictly in your portfolio & cash flow telemetry</p>
             </div>
           </div>
@@ -208,6 +216,13 @@ export const InsightsChatModal = ({ isOpen, onClose }) => {
                   }`}
                 >
                   {isUser ? m.text : renderFormattedContent(m.text)}
+                  {!isUser && (
+                    <div className="mt-2 pt-1.5 border-t border-slate-800/60 flex items-center gap-1.5 text-[10px] text-slate-400 font-sans">
+                      <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
+                      <span className="text-emerald-400 font-medium">Google Gemini</span>
+                      {m.model ? <span className="text-slate-400">({m.model})</span> : null}
+                    </div>
+                  )}
                 </div>
               </div>
             );

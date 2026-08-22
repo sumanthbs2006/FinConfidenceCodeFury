@@ -140,15 +140,21 @@ router.post('/chat', verifyAuth, async (req, res, next) => {
       goals,
     });
 
-    const answer = await answerFinancialQuestion({
+    const result = await answerFinancialQuestion({
       question,
       financialContext: context,
       chatHistory,
     });
 
+    const answer = typeof result === 'string' ? result : result.text;
+    const source = typeof result === 'object' ? result.source : 'gemini-api';
+    const model = typeof result === 'object' ? result.model : undefined;
+
     return res.status(200).json({
       success: true,
       answer,
+      source,
+      model,
     });
   } catch (error) {
     next(error);
