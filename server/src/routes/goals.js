@@ -12,13 +12,12 @@ import {
 const router = express.Router();
 
 const goalInputSchema = z.object({
-  name: z.string().min(2, 'Goal name must be at least 2 characters'),
-  category: z
-    .enum(['Retirement', 'Home', 'Education', 'Emergency', 'Vehicle', 'Vacation', 'Wealth', 'Other'])
-    .default('Wealth'),
-  targetAmount: z.coerce.number().min(1000, 'Target amount must be at least ₹1,000'),
-  targetDate: z.string().refine((val) => !isNaN(Date.parse(val)), {
-    message: 'Valid target date is required',
+  name: z.string().min(1, 'Goal name is required'),
+  category: z.string().default('Wealth'),
+  targetAmount: z.coerce.number().min(100, 'Target amount must be at least ₹100'),
+  targetDate: z.union([z.string(), z.date()]).transform((val) => {
+    const d = new Date(val);
+    return isNaN(d.getTime()) ? new Date(Date.now() + 5 * 365 * 24 * 3600 * 1000) : d;
   }),
   currentAllocated: z.coerce.number().min(0, 'Allocated amount must be >= 0').default(0),
 });
@@ -39,7 +38,7 @@ router.post('/preview-math', verifyAuth, async (req, res, next) => {
 
     const math = calculateRequiredMonthlySip({
       targetAmount,
-      targetDate: new Date(targetDate),
+      targetDate,
       currentAllocated,
       annualReturnRate: returnRate,
     });
@@ -145,7 +144,7 @@ router.post('/', verifyAuth, async (req, res, next) => {
 
     const math = calculateRequiredMonthlySip({
       targetAmount,
-      targetDate: new Date(targetDate),
+      targetDate,
       currentAllocated,
       annualReturnRate: assumedAnnualReturn,
     });
@@ -155,7 +154,7 @@ router.post('/', verifyAuth, async (req, res, next) => {
       name,
       category,
       targetAmount,
-      targetDate: new Date(targetDate),
+      targetDate,
       currentAllocated,
       assumedAnnualReturn,
       requiredMonthlySip: math.requiredMonthlySip,
@@ -205,7 +204,7 @@ router.put('/:id', verifyAuth, async (req, res, next) => {
 
     const math = calculateRequiredMonthlySip({
       targetAmount,
-      targetDate: new Date(targetDate),
+      targetDate,
       currentAllocated,
       annualReturnRate: assumedAnnualReturn,
     });
@@ -218,7 +217,7 @@ router.put('/:id', verifyAuth, async (req, res, next) => {
           name,
           category,
           targetAmount,
-          targetDate: new Date(targetDate),
+          targetDate,
           currentAllocated,
           assumedAnnualReturn,
           requiredMonthlySip: math.requiredMonthlySip,
