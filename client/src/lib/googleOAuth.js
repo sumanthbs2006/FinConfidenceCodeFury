@@ -47,7 +47,8 @@ export const promptGoogleSignIn = () => {
           },
         });
 
-        client.requestAccessToken({ prompt: 'select_account' });
+        // Force Google to show Account Chooser and Consent 'Continue' confirmation dialog
+        client.requestAccessToken({ prompt: 'consent select_account' });
         return;
       } catch (err) {
         console.error('initTokenClient error:', err);

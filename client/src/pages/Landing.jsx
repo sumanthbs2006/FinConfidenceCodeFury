@@ -274,50 +274,108 @@ export const Landing = ({ initialMode = 'signin' }) => {
           )}
 
           <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-2xl relative">
-            {/* Mode Switcher Tabs */}
-            <div className="flex items-center bg-slate-900/80 p-1 rounded-2xl border border-slate-800 mb-6">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('signin');
-                  setLocalError('');
-                  clearError();
-                }}
-                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
-                  authMode === 'signin'
-                    ? 'bg-emerald-500 text-slate-950 shadow-md'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In</span>
-              </button>
+            {/* Authenticated Account Confirmation Screen */}
+            {user ? (
+              <div className="text-center py-3 animate-in fade-in zoom-in-95 duration-300">
+                <div className="relative inline-block mb-4">
+                  {user.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName || user.email}
+                      className="w-20 h-20 rounded-full mx-auto object-cover border-2 border-emerald-400 p-0.5 shadow-xl shadow-emerald-500/20"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 p-[2px] mx-auto shadow-xl shadow-emerald-500/20">
+                      <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center text-2xl font-extrabold text-emerald-400">
+                        {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
+                      </div>
+                    </div>
+                  )}
+                  <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center border-2 border-[#0B0F19]">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  </div>
+                </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('signup');
-                  setLocalError('');
-                  clearError();
-                }}
-                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
-                  authMode === 'signup'
-                    ? 'bg-emerald-500 text-slate-950 shadow-md'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>Create Account</span>
-              </button>
-            </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
+                  <CheckCircle2 className="w-3 h-3" />
+                  <span>Account Selected</span>
+                </div>
 
-            {/* Error Message */}
-            {(localError || authError) && (
-              <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2 text-left">
-                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                <span>{localError || authError}</span>
+                <h3 className="text-xl font-extrabold text-white tracking-tight">
+                  {user.displayName || user.email?.split('@')[0]}
+                </h3>
+                <p className="text-xs text-slate-400 font-mono mt-0.5 mb-6">
+                  {user.email}
+                </p>
+
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => routeUserAfterAuth({ profile: mongoUser })}
+                    className="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  >
+                    <span>
+                      Continue as {(user.displayName || user.email?.split('@')[0]).split(' ')[0]}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-400 hover:text-white font-medium text-xs border border-slate-800 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Switch or Sign In with Another Account</span>
+                  </button>
+                </div>
               </div>
-            )}
+            ) : (
+              <>
+                {/* Mode Switcher Tabs */}
+                <div className="flex items-center bg-slate-900/80 p-1 rounded-2xl border border-slate-800 mb-6">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('signin');
+                      setLocalError('');
+                      clearError();
+                    }}
+                    className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                      authMode === 'signin'
+                        ? 'bg-emerald-500 text-slate-950 shadow-md'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Sign In</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('signup');
+                      setLocalError('');
+                      clearError();
+                    }}
+                    className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                      authMode === 'signup'
+                        ? 'bg-emerald-500 text-slate-950 shadow-md'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>Create Account</span>
+                  </button>
+                </div>
+
+                {/* Error Message */}
+                {(localError || authError) && (
+                  <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-start gap-2 text-left">
+                    <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                    <span>{localError || authError}</span>
+                  </div>
+                )}
 
             {/* Email / Password Form */}
             <form onSubmit={handleEmailAuth} className="space-y-3.5">
@@ -439,9 +497,11 @@ export const Landing = ({ initialMode = 'signin' }) => {
                 <span>Explore in 1-Click Demo Mode</span>
               </button>
             </div>
-          </div>
+          </>
+          )}
         </div>
-      </main>
+      </div>
+    </main>
 
       {/* Features Grid */}
       <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
