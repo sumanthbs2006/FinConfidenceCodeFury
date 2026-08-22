@@ -29,13 +29,13 @@ const INCOME_PRESETS = [
 
 export const EditCashFlowModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
   const [monthlyIncome, setMonthlyIncome] = useState(
-    initialData?.monthlyIncome || 110000
+    initialData?.monthlyIncome !== undefined ? initialData.monthlyIncome : ''
   );
   const [monthlyExpenses, setMonthlyExpenses] = useState(
-    initialData?.monthlyExpenses || 68000
+    initialData?.monthlyExpenses !== undefined ? initialData.monthlyExpenses : ''
   );
   const [monthlySip, setMonthlySip] = useState(
-    initialData?.monthlySip || 25000
+    initialData?.monthlySip !== undefined ? initialData.monthlySip : ''
   );
 
   const [saving, setSaving] = useState(false);
