@@ -612,7 +612,6 @@ router.post('/live-revalue', verifyAuth, async (req, res, next) => {
     const user = await User.findOne({ uid });
     const holdings = await Holding.find({ uid });
 
-<<<<<<< HEAD
     let netDelta = 0;
 
     if (holdings.length > 0) {
@@ -620,27 +619,17 @@ router.post('/live-revalue', verifyAuth, async (req, res, next) => {
         if (h.type === 'stock' || h.type === 'equity_mf' || !h.type) {
           const deltaPct = (Math.random() * 2 - 1) * 0.003; // ±0.3%
           const prevVal = h.currentValue;
-          h.currentValue = Math.max(1, Math.round(h.currentValue * (1 + deltaPct)));
-          netDelta += (h.currentValue - prevVal);
-          await h.save();
-=======
-    for (const h of holdings) {
-      if (h.type === 'stock' || h.type === 'equity_mf') {
-        const delta = (Math.random() * 2 - 1) * 0.002;
-        h.currentValue = Math.max(1, Math.round(h.currentValue * (1 + delta)));
-        if (typeof h.save === 'function') {
-          await h.save();
-        } else {
-          await Holding.findOneAndUpdate({ _id: h._id }, { currentValue: h.currentValue });
->>>>>>> 4cbbd01d855f5f1dc705975fd8a007f673105d53
+          const newVal = Math.max(1, Math.round(h.currentValue * (1 + deltaPct)));
+          netDelta += (newVal - prevVal);
+          await Holding.findOneAndUpdate({ _id: h._id, uid }, { $set: { currentValue: newVal } });
         }
       }
     } else if (user?.configuredNetWorth > 0) {
       const deltaPct = (Math.random() * 2 - 1) * 0.0025;
       const prevVal = user.configuredNetWorth;
-      user.configuredNetWorth = Math.max(1, Math.round(user.configuredNetWorth * (1 + deltaPct)));
-      netDelta = user.configuredNetWorth - prevVal;
-      await user.save();
+      const newVal = Math.max(1, Math.round(user.configuredNetWorth * (1 + deltaPct)));
+      netDelta = newVal - prevVal;
+      await User.findOneAndUpdate({ uid }, { $set: { configuredNetWorth: newVal } });
     }
 
     return res.status(200).json({

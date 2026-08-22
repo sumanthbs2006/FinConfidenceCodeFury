@@ -65,7 +65,6 @@ export const LiveMarketTicker = ({ onMarketTick }) => {
   useEffect(() => {
     if (!isLiveActive) return;
 
-<<<<<<< HEAD
     const interval = setInterval(() => {
       setQuotes((prevQuotes) => {
         const source = (prevQuotes && prevQuotes.length > 0) ? prevQuotes : DEFAULT_INDIAN_MARKET_QUOTES;
@@ -95,22 +94,6 @@ export const LiveMarketTicker = ({ onMarketTick }) => {
 
     return () => clearInterval(interval);
   }, [isLiveActive, onMarketTick]);
-=======
-    const interval = setInterval(async () => {
-      await fetchQuotes();
-      if (onMarketTick) {
-        try {
-          await apiClient.post('/portfolio/live-revalue', {});
-          await onMarketTick();
-        } catch (e) {
-          console.error('Failed to auto-revalue portfolio:', e);
-        }
-      }
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, [isAutoLive, onMarketTick]);
->>>>>>> 4cbbd01d855f5f1dc705975fd8a007f673105d53
 
   const handleManualRevalue = async () => {
     try {
