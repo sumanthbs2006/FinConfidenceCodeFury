@@ -11,9 +11,9 @@ import {
 
 import { buildUserFinancialContext } from '../services/insightPrompt.js';
 import {
-  generateClaudeInsight,
+  generateGeminiInsight,
   answerFinancialQuestion,
-} from '../services/claudeClient.js';
+} from '../services/geminiClient.js';
 
 const router = express.Router();
 
@@ -78,7 +78,7 @@ router.post('/generate', verifyAuth, async (req, res, next) => {
       goals,
     });
 
-    const result = await generateClaudeInsight(context);
+    const result = await generateGeminiInsight(context);
 
     // Cache insight in MongoDB
     const insightDoc = await Insight.create({

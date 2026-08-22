@@ -1,17 +1,17 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getInsightSystemPrompt } from './insightPrompt.js';
 
-let anthropicClient = null;
+let genAI = null;
 
-const getAnthropicClient = () => {
-  const apiKey = process.env.CLAUDE_API_KEY;
+const getGeminiClient = () => {
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey.trim() === '') {
     return null;
   }
-  if (!anthropicClient) {
-    anthropicClient = new Anthropic({ apiKey });
+  if (!genAI) {
+    genAI = new GoogleGenerativeAI(apiKey);
   }
-  return anthropicClient;
+  return genAI;
 };
 
 /**
@@ -269,10 +269,10 @@ Ask me anything specific like "How should I invest ₹5,000?" or "Can I increase
 };
 
 /**
- * Generates comprehensive AI insights via Claude Messages API (or Grounded Heuristic)
+ * Generates comprehensive AI insights via Gemini API (or Grounded Heuristic)
  */
-export const generateClaudeInsight = async (financialContext) => {
-  const client = getAnthropicClient();
+export const generateGeminiInsight = async (financialContext) => {
+  const client = getGeminiClient();
 
   if (!client) {
     return {
@@ -290,24 +290,21 @@ ${JSON.stringify(financialContext, null, 2)}
 
 Generate a clean, easy-to-read wealth report in plain language without messy symbols. Use clean spacing and emojis.`;
 
-    const response = await client.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
-      max_tokens: 1500,
-      system: systemPrompt,
-      messages: [{ role: 'user', content: userPrompt }],
+    const model = client.getGenerativeModel({
+      model: 'gemini-3.6-flash',
+      systemInstruction: systemPrompt,
     });
 
-    const textContent = response.content
-      .filter((block) => block.type === 'text')
-      .map((block) => block.text)
-      .join('\n');
+    const result = await model.generateContent(userPrompt);
+    const response = await result.response;
+    const textContent = response.text();
 
     return {
       text: textContent || generateHeuristicInsight(financialContext),
-      source: 'claude-api',
+      source: 'gemini-api',
     };
   } catch (error) {
-    console.error(`[ClaudeClient] Claude API call failed: ${error.message}`);
+    console.error(`[GeminiClient] Gemini API call failed: ${error.message}`);
     return {
       text: generateHeuristicInsight(financialContext),
       source: 'heuristic-engine',
@@ -319,7 +316,7 @@ Generate a clean, easy-to-read wealth report in plain language without messy sym
  * Answers interactive user questions grounded in their financial data
  */
 export const answerFinancialQuestion = async ({ question, financialContext, chatHistory = [] }) => {
-  const client = getAnthropicClient();
+  const client = getGeminiClient();
 
   if (!client) {
     return generateIntelligentFinancialAnswer(question, financialContext);
@@ -339,29 +336,33 @@ IMPORTANT FORMATTING RULE:
 ${JSON.stringify(financialContext, null, 2)}
 \`\`\``;
 
-    const messages = [
-      ...chatHistory.slice(-4).map((m) => ({
-        role: m.sender === 'user' ? 'user' : 'assistant',
-        content: m.text,
-      })),
-      { role: 'user', content: question },
-    ];
-
-    const response = await client.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
-      max_tokens: 900,
-      system: systemPrompt,
-      messages,
+    const model = client.getGenerativeModel({
+      model: 'gemini-3.6-flash',
+      systemInstruction: systemPrompt,
     });
 
-    const textContent = response.content
-      .filter((block) => block.type === 'text')
-      .map((block) => block.text)
-      .join('\n');
+    // Map chat history to Gemini format (role must be 'user' or 'model')
+    let history = chatHistory.slice(-4).map((m) => ({
+      role: m.sender === 'user' ? 'user' : 'model',
+      parts: [{ text: m.text }],
+    }));
+
+    // Gemini requires the first message in the history list to be from the 'user'
+    while (history.length > 0 && history[0].role !== 'user') {
+      history.shift();
+    }
+
+    const chat = model.startChat({
+      history,
+    });
+
+    const result = await chat.sendMessage(question);
+    const response = await result.response;
+    const textContent = response.text();
 
     return textContent || generateIntelligentFinancialAnswer(question, financialContext);
   } catch (error) {
-    console.error(`[ClaudeClient] Chat error: ${error.message}`);
+    console.error(`[GeminiClient] Chat error: ${error.message}`);
     return generateIntelligentFinancialAnswer(question, financialContext);
   }
 };

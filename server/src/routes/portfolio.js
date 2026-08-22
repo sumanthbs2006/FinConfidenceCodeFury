@@ -612,6 +612,7 @@ router.post('/live-revalue', verifyAuth, async (req, res, next) => {
     const user = await User.findOne({ uid });
     const holdings = await Holding.find({ uid });
 
+<<<<<<< HEAD
     let netDelta = 0;
 
     if (holdings.length > 0) {
@@ -622,6 +623,16 @@ router.post('/live-revalue', verifyAuth, async (req, res, next) => {
           h.currentValue = Math.max(1, Math.round(h.currentValue * (1 + deltaPct)));
           netDelta += (h.currentValue - prevVal);
           await h.save();
+=======
+    for (const h of holdings) {
+      if (h.type === 'stock' || h.type === 'equity_mf') {
+        const delta = (Math.random() * 2 - 1) * 0.002;
+        h.currentValue = Math.max(1, Math.round(h.currentValue * (1 + delta)));
+        if (typeof h.save === 'function') {
+          await h.save();
+        } else {
+          await Holding.findOneAndUpdate({ _id: h._id }, { currentValue: h.currentValue });
+>>>>>>> 4cbbd01d855f5f1dc705975fd8a007f673105d53
         }
       }
     } else if (user?.configuredNetWorth > 0) {

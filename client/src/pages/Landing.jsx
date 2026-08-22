@@ -151,8 +151,8 @@ export const Landing = ({ initialMode = 'signin' }) => {
       icon: Sparkles,
       title: 'Plain-Language AI Insights',
       description:
-        'Grounded Claude AI portfolio breakdowns and interactive Q&A that cut through jargon and empower confident decisions.',
-      badge: 'Claude AI',
+        'Grounded Gemini AI portfolio breakdowns and interactive Q&A that cut through jargon and empower confident decisions.',
+      badge: 'Gemini AI',
       color: 'from-amber-500/20 to-orange-500/10 text-amber-400',
     },
   ];

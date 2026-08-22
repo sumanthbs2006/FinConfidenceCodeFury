@@ -25,6 +25,73 @@ const INITIAL_MESSAGE = {
   text: '👋 Hello! I am your FinConfidence AI Assistant.\n\nI can help you analyze your portfolio, plan your SIP goals, check if an investment matches your risk profile, or find ways to optimize your spending.\n\nHow can I help you today? 😊',
 };
 
+const renderBoldSpans = (text) => {
+  const parts = text.split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={i} className="font-bold text-white font-sans">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+};
+
+const renderFormattedContent = (content) => {
+  if (!content) return null;
+
+  const lines = content.split('\n');
+  return (
+    <div className="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
+      {lines.map((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('### ')) {
+          return (
+            <h4 key={idx} className="text-sm sm:text-base font-bold text-white mt-3 mb-1 font-sans flex items-center gap-1.5">
+              {trimmed.replace('### ', '')}
+            </h4>
+          );
+        }
+        if (trimmed.startsWith('---')) {
+          return <hr key={idx} className="border-slate-800 my-2" />;
+        }
+        if (trimmed.startsWith('- ')) {
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
+              <span>{renderBoldSpans(trimmed.replace('- ', ''))}</span>
+            </div>
+          );
+        }
+        if (trimmed.startsWith('• ')) {
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
+              <span>{renderBoldSpans(trimmed.replace('• ', ''))}</span>
+            </div>
+          );
+        }
+        if (trimmed.match(/^\d+\.\s/)) {
+          const num = trimmed.match(/^\d+/)[0];
+          const text = trimmed.replace(/^\d+\.\s/, '');
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-1">
+              <span className="font-bold text-emerald-400 shrink-0">{num}.</span>
+              <span>{renderBoldSpans(text)}</span>
+            </div>
+          );
+        }
+        if (trimmed === '') {
+          return <div key={idx} className="h-1.5" />;
+        }
+        return <p key={idx}>{renderBoldSpans(trimmed)}</p>;
+      })}
+    </div>
+  );
+};
+
 export const InsightsChatModal = ({ isOpen, onClose }) => {
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [input, setInput] = useState('');
@@ -134,13 +201,13 @@ export const InsightsChatModal = ({ isOpen, onClose }) => {
                 </div>
 
                 <div
-                  className={`p-3.5 rounded-2xl max-w-[88%] leading-relaxed whitespace-pre-line font-sans ${
+                  className={`p-3.5 rounded-2xl max-w-[88%] leading-relaxed font-sans ${
                     isUser
-                      ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-100 rounded-tr-none'
+                      ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-100 rounded-tr-none whitespace-pre-line'
                       : 'bg-slate-900/90 border border-slate-800 text-slate-200 rounded-tl-none shadow-md'
                   }`}
                 >
-                  {m.text}
+                  {isUser ? m.text : renderFormattedContent(m.text)}
                 </div>
               </div>
             );
