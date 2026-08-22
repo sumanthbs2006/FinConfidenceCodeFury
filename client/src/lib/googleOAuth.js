@@ -5,9 +5,29 @@
 
 const GOOGLE_CLIENT_ID = '482787079807-qbfd9vlu7kkpvpks4dkv8sl3b95usu6e.apps.googleusercontent.com';
 
-export const promptGoogleSignIn = () => {
+export const promptGoogleSignIn = (timeoutMs = 8000) => {
   return new Promise((resolve, reject) => {
-    // 1. Google OAuth2 Token Client via GSI (Zero redirect URI error)
+    let settled = false;
+
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        reject(new Error('Google sign-in timed out.'));
+      }
+    }, timeoutMs);
+
+    const done = (fn) => (arg) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        fn(arg);
+      }
+    };
+
+    const handleResolve = done(resolve);
+    const handleReject = done(reject);
+
+    // 1. Google OAuth2 Token Client via GSI
     if (window.google && window.google.accounts && window.google.accounts.oauth2) {
       try {
         const client = window.google.accounts.oauth2.initTokenClient({
@@ -15,7 +35,7 @@ export const promptGoogleSignIn = () => {
           scope: 'openid email profile',
           callback: async (tokenResponse) => {
             if (tokenResponse.error) {
-              return reject(new Error(tokenResponse.error_description || tokenResponse.error));
+              return handleReject(new Error(tokenResponse.error_description || tokenResponse.error));
             }
 
             if (tokenResponse.access_token) {
@@ -36,14 +56,17 @@ export const promptGoogleSignIn = () => {
                     isGoogle: true,
                     getIdToken: async () => tokenResponse.access_token,
                   };
-                  return resolve(googleUser);
+                  return handleResolve(googleUser);
                 }
               } catch (err) {
                 console.error('Failed to fetch userinfo from Google:', err);
-                return reject(err);
+                return handleReject(err);
               }
             }
-            reject(new Error('Google authorization was cancelled or failed.'));
+            handleReject(new Error('Google authorization was cancelled or failed.'));
+          },
+          error_callback: (err) => {
+            handleReject(new Error(err?.message || 'Google Sign-In popup error'));
           },
         });
 
@@ -52,20 +75,19 @@ export const promptGoogleSignIn = () => {
         return;
       } catch (err) {
         console.error('initTokenClient error:', err);
+        return handleReject(err);
       }
     }
 
     // 2. If GSI script is still loading, wait 500ms and retry
     setTimeout(() => {
       if (window.google?.accounts?.oauth2) {
-        promptGoogleSignIn().then(resolve).catch(reject);
+        promptGoogleSignIn(timeoutMs - 1000).then(handleResolve).catch(handleReject);
       } else {
-        reject(
-          new Error(
-            'Google Identity Service is loading. Please check your internet connection and try again.'
-          )
+        handleReject(
+          new Error('Google Identity Service is unavailable on this domain.')
         );
       }
-    }, 500);
+    }, 600);
   });
 };
