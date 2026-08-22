@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { TopNav } from '../components/TopNav';
 import { apiClient } from '../lib/apiClient';
 import { AddHoldingModal } from '../components/AddHoldingModal';
@@ -21,6 +22,7 @@ import {
   ArrowUpRight,
   ShieldCheck,
   CheckCircle2,
+  Calculator,
 } from 'lucide-react';
 
 const formatINR = (val) => {
@@ -40,6 +42,7 @@ const TYPE_FILTERS = [
 ];
 
 export const MyHoldings = () => {
+  const navigate = useNavigate();
   const [holdings, setHoldings] = useState([]);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -438,14 +441,44 @@ export const MyHoldings = () => {
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleOpenBuyMore(h)}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 text-xs font-bold border border-emerald-500/30 transition-all active:scale-[0.98]"
-                    >
-                      <PlusCircle className="w-3.5 h-3.5" />
-                      <span>Buy More</span>
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate('/simulator', {
+                            state: {
+                              asset: {
+                                symbol: ticker,
+                                name: name,
+                                price: currentUnitPrice || 1000,
+                                cagr3y: '16%',
+                                riskLevel: 'Moderate',
+                                category:
+                                  h.type === 'stock'
+                                    ? 'Stock'
+                                    : h.type === 'equity_mf'
+                                    ? 'Mutual Fund'
+                                    : 'Asset',
+                              },
+                            },
+                          })
+                        }
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition-all active:scale-[0.98]"
+                        title="Simulate 5-Year Growth"
+                      >
+                        <Calculator className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Simulate</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenBuyMore(h)}
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 text-xs font-bold border border-emerald-500/30 transition-all active:scale-[0.98]"
+                      >
+                        <PlusCircle className="w-3.5 h-3.5" />
+                        <span>Buy More</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               );

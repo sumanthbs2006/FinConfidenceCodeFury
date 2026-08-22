@@ -3,6 +3,8 @@ import {
   INDIAN_MARKET_ASSETS,
   generateCandlestickHistory,
 } from '../data/marketDatabase.js';
+import { calculateAssetProjection } from '../services/marketSimulator.js';
+import { generateStockScenarioInsight } from '../services/geminiClient.js';
 
 const router = express.Router();
 
@@ -108,4 +110,75 @@ router.get('/quote/:symbol', (req, res) => {
   });
 });
 
+// POST /api/market/simulate - Compute multi-year appreciation, base, and depreciation stress-test
+router.post('/simulate', (req, res) => {
+  try {
+    const {
+      symbol = 'TATAMOTORS',
+      assetName,
+      investmentType = 'lumpsum',
+      amount = 50000,
+      years = 5,
+      baseCagr,
+      volatility,
+      currentPrice,
+    } = req.body;
+
+    const asset = INDIAN_MARKET_ASSETS.find(
+      (a) => a.symbol.toUpperCase() === symbol.toUpperCase()
+    );
+
+    const assetCagr = baseCagr !== undefined
+      ? Number(baseCagr)
+      : (asset?.cagr3y ? parseFloat(asset.cagr3y.replace('%', '')) : 15);
+
+    const assetVol = volatility || asset?.riskLevel || 'Moderate';
+    const assetPrice = currentPrice || asset?.price || 1000;
+    const name = assetName || asset?.name || symbol;
+
+    const simulation = calculateAssetProjection({
+      investmentType,
+      amount,
+      years,
+      baseCagr: assetCagr,
+      volatility: assetVol,
+      symbol: symbol.toUpperCase(),
+      assetName: name,
+      currentPrice: assetPrice,
+    });
+
+    return res.status(200).json({
+      success: true,
+      simulation,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      error: 'Failed to compute asset projection simulation',
+      details: error.message,
+    });
+  }
+});
+
+// POST /api/market/simulate/ai-insight - Generate Gemini AI scenario commentary for 5Y/NY horizon
+router.post('/simulate/ai-insight', async (req, res, next) => {
+  try {
+    const { simulation } = req.body;
+    if (!simulation || !simulation.symbol) {
+      return res.status(400).json({ error: 'Missing simulation data.' });
+    }
+
+    const aiResult = await generateStockScenarioInsight(simulation);
+
+    return res.status(200).json({
+      success: true,
+      insight: aiResult.text,
+      source: aiResult.source,
+      model: aiResult.model,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;
+

@@ -15,6 +15,7 @@ import { MyHoldings } from './pages/MyHoldings';
 import { Goals } from './pages/Goals';
 import { SpendAnalysis } from './pages/SpendAnalysis';
 import { MarketExplorer } from './pages/MarketExplorer';
+import { StockProjectionSimulator } from './pages/StockProjectionSimulator';
 import { Onboarding } from './pages/Onboarding';
 import { RiskResult } from './pages/RiskResult';
 import { Settings } from './pages/Settings';
@@ -138,6 +139,16 @@ function App() {
               element={
                 <ProtectedRoute requireProfile={true}>
                   <MarketExplorer />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Protected Stock Appreciation & Growth Simulator Page */}
+            <Route
+              path="/simulator"
+              element={
+                <ProtectedRoute requireProfile={true}>
+                  <StockProjectionSimulator />
                 </ProtectedRoute>
               }
             />

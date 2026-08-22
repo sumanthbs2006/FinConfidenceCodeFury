@@ -215,7 +215,7 @@
     {
       "_id": "id_1787397794445_n1lmprj71",
       "createdAt": "2026-08-22T11:23:14.444Z",
-      "updatedAt": "2026-08-22T11:40:09.581Z",
+      "updatedAt": "2026-08-22T11:49:33.176Z",
       "uid": "dev_user_123",
       "email": "dev@finconfidence.com",
       "displayName": "TonyStark 3000",
@@ -257,8 +257,8 @@
           "text": "Aggressive wealth multiplication & early retirement"
         }
       ],
-      "configuredNetWorth": 5000000,
-      "configuredInvested": 3900000
+      "configuredNetWorth": 1000000,
+      "configuredInvested": 820000
     }
   ],
   "holdings": [
@@ -454,6 +454,58 @@
       "investedAmount": 32760,
       "currentValue": 48834,
       "category": "Mid Cap",
+      "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787399054180_j9ccec5pb",
+      "createdAt": "2026-08-22T11:44:14.180Z",
+      "updatedAt": "2026-08-22T11:44:14.180Z",
+      "uid": "dev_user_123",
+      "name": "Tata Motors Passenger Vehicles Ltd.",
+      "type": "stock",
+      "units": 45,
+      "investedAmount": 32760,
+      "currentValue": 48834,
+      "category": "Mid Cap",
+      "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787399132737_2628ousc7",
+      "createdAt": "2026-08-22T11:45:32.737Z",
+      "updatedAt": "2026-08-22T11:45:32.737Z",
+      "uid": "dev_user_123",
+      "name": "NSE Nifty 50 Index",
+      "type": "gold",
+      "units": 10,
+      "investedAmount": 223726,
+      "currentValue": 248584,
+      "category": "Index",
+      "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787399380776_og12x8y67",
+      "createdAt": "2026-08-22T11:49:40.776Z",
+      "updatedAt": "2026-08-22T11:49:40.776Z",
+      "uid": "dev_user_123",
+      "name": "Parag Parikh Flexi Cap Fund - Direct Growth",
+      "type": "equity_mf",
+      "units": 2400,
+      "investedAmount": 150000,
+      "currentValue": 197160,
+      "category": "Flexi Cap",
+      "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787399384954_10lh5kzis",
+      "createdAt": "2026-08-22T11:49:44.954Z",
+      "updatedAt": "2026-08-22T11:49:44.954Z",
+      "uid": "dev_user_123",
+      "name": "Sovereign Gold Bond 2.5% (SGB 2028 IV)",
+      "type": "gold",
+      "units": 10,
+      "investedAmount": 58000,
+      "currentValue": 71200,
+      "category": "Gold",
       "source": "Manual Entry"
     }
   ],
@@ -2531,6 +2583,19 @@
       "currentAllocated": 598000,
       "assumedAnnualReturn": 0.07,
       "requiredMonthlySip": 0
+    },
+    {
+      "_id": "id_1787399408115_6fa8tr78x",
+      "createdAt": "2026-08-22T11:50:08.115Z",
+      "updatedAt": "2026-08-22T11:50:08.115Z",
+      "uid": "dev_user_123",
+      "name": "home",
+      "category": "Wealth",
+      "targetAmount": 1000000,
+      "targetDate": "2031-08-22T00:00:00.000Z",
+      "currentAllocated": 0,
+      "assumedAnnualReturn": 0.13,
+      "requiredMonthlySip": 11792
     }
   ],
   "insights": [

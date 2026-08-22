@@ -20,6 +20,7 @@ import {
   Link2,
   CandlestickChart,
   Landmark,
+  Calculator,
 } from 'lucide-react';
 
 export const TopNav = ({ onRefreshData }) => {
@@ -38,6 +39,7 @@ export const TopNav = ({ onRefreshData }) => {
     { label: 'Wealth Office', path: '/dashboard', icon: LayoutDashboard },
     { label: 'My Holdings', path: '/holdings', icon: Layers },
     { label: 'Market & Charts', path: '/market', icon: CandlestickChart },
+    { label: 'Growth Simulator', path: '/simulator', icon: Calculator },
     { label: 'Goals & SIPs', path: '/goals', icon: Target },
     {
       label: 'Link Demat',

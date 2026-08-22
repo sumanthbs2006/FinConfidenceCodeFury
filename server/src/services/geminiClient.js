@@ -399,3 +399,109 @@ ${JSON.stringify(financialContext, null, 2)}
   };
 };
 
+/**
+ * Heuristic fallback for Stock Growth / Depreciation Scenario analysis
+ */
+const generateHeuristicStockScenarioInsight = (simulation) => {
+  const { symbol, assetName, investmentType, amount, years, totalInvested, scenarios } = simulation;
+  const isSip = investmentType === 'sip';
+  const typeText = isSip ? `a monthly SIP of ₹${amount.toLocaleString('en-IN')}` : `a lump sum of ₹${amount.toLocaleString('en-IN')}`;
+  
+  const baseCorpus = `₹${scenarios.base.corpus.toLocaleString('en-IN')}`;
+  const baseGain = `₹${Math.abs(scenarios.base.gain).toLocaleString('en-IN')}`;
+  const bullCorpus = `₹${scenarios.bull.corpus.toLocaleString('en-IN')}`;
+  const bearCorpus = `₹${scenarios.bear.corpus.toLocaleString('en-IN')}`;
+  const realCorpus = `₹${scenarios.real.corpus.toLocaleString('en-IN')}`;
+
+  return `📊 5-Year Horizon Analysis for ${assetName} (${symbol})
+
+If you invest ${typeText} (Total Invested: ₹${totalInvested.toLocaleString('en-IN')} over ${years} years):
+
+🎯 Expected Growth (Base Case at ${simulation.baseCagr}% CAGR):
+• Your investment is projected to reach ${baseCorpus}.
+• Net Wealth Created: ${baseGain} (a return of ${scenarios.base.roi}% or ${scenarios.base.multiplier}x your principal).
+• In real purchasing power (adjusted for 6% Indian inflation), this is worth ${realCorpus} in today’s money.
+
+🚀 Bull Market Potential (Optimistic at ${simulation.bullCagr}% CAGR):
+• In an outperforming market, your corpus could expand to ${bullCorpus} (+${scenarios.bull.roi}% ROI).
+
+⚠️ Downside Stress-Test (Bear / Depreciation Case at ${simulation.bearCagr}% CAGR):
+• If ${symbol} faces prolonged sectoral headwind or market valuation compression, the projected capital floor is ${bearCorpus}.
+${scenarios.bear.isDepreciation ? `• Potential downside risk: You could face a capital erosion of ₹${Math.abs(scenarios.bear.gain).toLocaleString('en-IN')} (${scenarios.bear.roi}%).` : `• Even in a conservative market, capital remains preserved with modest returns.`}
+
+💡 Strategic Action Plan:
+1. ${isSip ? 'Continuing your disciplined monthly SIP averages your purchase costs during market dips (Rupee Cost Averaging).' : 'If investing a lump sum, consider staggering your entry across 3 to 6 months to minimize timing risk.'}
+2. Keep single-stock exposure to under 10-15% of your total net worth to ensure adequate diversification.
+3. Factor in the Indian LTCG tax exemption of ₹1.25 Lakh per financial year upon redemption.`;
+};
+
+/**
+ * Generates rich AI investment forecast for a specific stock scenario using Gemini
+ */
+export const generateStockScenarioInsight = async (simulation) => {
+  const client = getGeminiClient();
+
+  if (!client) {
+    return {
+      text: generateHeuristicStockScenarioInsight(simulation),
+      source: 'heuristic-engine',
+      model: null,
+    };
+  }
+
+  const systemPrompt = `You are FinConfidence AI, an elite Indian equity and wealth research analyst.
+Your job is to provide an objective, data-driven "What-If" investment projection review for Indian retail investors.
+FORMATTING GUIDELINES:
+- Write in crystal-clear, plain English without dense financial jargon.
+- Use clean headings, bullet points (•), and structured sections.
+- Analyze both the upside appreciation potential and downside depreciation risk (bear case).
+- Discuss Indian context: Inflation impact (6% CPI), Rupee Cost Averaging, and Equity LTCG taxation (12.5% above ₹1.25L).
+- Give 3 practical, actionable tips for the investor.
+- Keep disclaimer at the end in italics.`;
+
+  const userPrompt = `Please evaluate the following simulated investment scenario:
+Asset: ${simulation.assetName} (${simulation.symbol})
+Current Price: ₹${simulation.currentPrice}
+Investment Type: ${simulation.investmentType === 'sip' ? 'Monthly SIP' : 'One-Time Lump Sum'}
+Amount: ₹${simulation.amount}
+Horizon: ${simulation.years} Years
+Total Capital Invested: ₹${simulation.totalInvested}
+Expected Base CAGR: ${simulation.baseCagr}% -> Projected Corpus: ₹${simulation.scenarios.base.corpus} (Gain: ₹${simulation.scenarios.base.gain})
+Bull Case CAGR: ${simulation.bullCagr}% -> Projected Corpus: ₹${simulation.scenarios.bull.corpus}
+Bear/Depreciation Case CAGR: ${simulation.bearCagr}% -> Projected Corpus: ₹${simulation.scenarios.bear.corpus}
+Inflation-Adjusted Real Value: ₹${simulation.scenarios.real.corpus}
+Estimated LTCG Tax: ₹${simulation.scenarios.taxation.estimatedLtcgTax}
+
+Answer the user's question: "What will happen if I invest this amount in ${simulation.symbol} now, and what happens over the next ${simulation.years} years?"`;
+
+  for (const modelName of SUPPORTED_GEMINI_MODELS) {
+    try {
+      const model = client.getGenerativeModel({
+        model: modelName,
+        systemInstruction: systemPrompt,
+      });
+
+      const result = await model.generateContent(userPrompt);
+      const response = await result.response;
+      const textContent = response.text();
+
+      if (textContent) {
+        return {
+          text: textContent,
+          source: `gemini-api (${modelName})`,
+          model: modelName,
+        };
+      }
+    } catch (error) {
+      console.warn(`[GeminiClient] Stock Scenario AI failed with model ${modelName}: ${error.message}`);
+    }
+  }
+
+  return {
+    text: generateHeuristicStockScenarioInsight(simulation),
+    source: 'heuristic-engine',
+    model: null,
+  };
+};
+
+

@@ -24,6 +24,7 @@ import {
   Calendar,
   Filter,
   Eye,
+  Calculator,
 } from 'lucide-react';
 import { getIndianMarketStatus } from '../utils/marketHours';
 
@@ -191,10 +192,35 @@ export const MarketExplorer = () => {
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {selectedAsset && (
+              <button
+                type="button"
+                onClick={() => navigate('/simulator', { state: { asset: selectedAsset } })}
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 hover:from-emerald-500/30 hover:to-teal-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs shadow-md transition-all active:scale-[0.98]"
+              >
+                <Calculator className="w-4 h-4 text-emerald-400" />
+                <span>Simulate 5Y Returns</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={() => setCompareMode(!compareMode)}
+              onClick={() => {
+                const nextMode = !compareMode;
+                setCompareMode(nextMode);
+                if (nextMode && compareSymbols.length < 2) {
+                  // Auto-seed with selected asset and next asset if none selected
+                  const defaultSymbols = [
+                    selectedAsset?.symbol || 'RELIANCE',
+                    assets.find((a) => a.symbol !== (selectedAsset?.symbol || 'RELIANCE'))?.symbol || 'TATAMOTORS',
+                  ].filter(Boolean);
+                  setCompareSymbols(defaultSymbols);
+                }
+                setTimeout(() => {
+                  document.getElementById('compare-section')?.scrollIntoView({ behavior: 'smooth' });
+                }, 100);
+              }}
               className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
                 compareMode || compareSymbols.length > 0
                   ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
@@ -458,67 +484,166 @@ export const MarketExplorer = () => {
         )}
 
         {/* Multi-Stock Side-by-Side Comparison Section */}
-        {compareSymbols.length > 0 && (
-          <div className="glass-panel p-6 rounded-3xl border border-slate-800 space-y-4">
-            <div className="flex items-center justify-between">
+        {(compareMode || compareSymbols.length > 0) && (
+          <div id="compare-section" className="glass-panel p-6 rounded-3xl border border-emerald-500/30 space-y-5 shadow-2xl relative scroll-mt-24">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Scale className="w-4 h-4 text-emerald-400" />
-                  <span>Side-by-Side Asset Comparison ({comparedAssets.length} Selected)</span>
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Compare historical CAGR, valuation, risk volatility, and price metrics
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <Scale className="w-5 h-5 text-emerald-400" />
+                    <span>Side-by-Side Asset Comparison</span>
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    {comparedAssets.length} Assets Selected
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 mt-1">
+                  Compare 3-Year CAGR, live valuation, daily momentum, P/E ratios, and risk ratings across Indian assets.
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setCompareSymbols([])}
-                className="text-xs font-semibold text-slate-400 hover:text-white transition-colors"
-              >
-                Clear All
-              </button>
+              <div className="flex items-center gap-2">
+                {compareSymbols.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setCompareSymbols([])}
+                    className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 hover:bg-slate-800 transition-colors"
+                  >
+                    Clear All
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompareMode(false);
+                    setCompareSymbols([]);
+                  }}
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors"
+                >
+                  Close Compare
+                </button>
+              </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-900/60 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800 text-[10px]">
-                  <tr>
-                    <th className="py-3 px-4">Symbol / Name</th>
-                    <th className="py-3 px-4">Category</th>
-                    <th className="py-3 px-4 text-right">Current Price</th>
-                    <th className="py-3 px-4 text-right">Day Return</th>
-                    <th className="py-3 px-4 text-right">3Y CAGR</th>
-                    <th className="py-3 px-4 text-right">P/E Ratio</th>
-                    <th className="py-3 px-4 text-center">Risk Level</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 font-mono">
-                  {comparedAssets.map((a) => (
-                    <tr key={a.symbol} className="hover:bg-slate-800/30 transition-colors">
-                      <td className="py-3.5 px-4 font-sans">
-                        <div className="font-bold text-white text-xs">{a.symbol}</div>
-                        <div className="text-[11px] text-slate-400 truncate max-w-[180px]">{a.name}</div>
-                      </td>
-                      <td className="py-3.5 px-4 font-sans text-slate-300">{a.category}</td>
-                      <td className="py-3.5 px-4 text-right text-white font-bold">
-                        ₹{a.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </td>
-                      <td className={`py-3.5 px-4 text-right font-bold ${a.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {a.change >= 0 ? '+' : ''}{a.change}%
-                      </td>
-                      <td className="py-3.5 px-4 text-right text-emerald-400 font-bold">{a.cagr3y}</td>
-                      <td className="py-3.5 px-4 text-right text-slate-300">{a.peRatio}</td>
-                      <td className="py-3.5 px-4 text-center">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-sans font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                          {a.riskLevel}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {/* Quick Add Asset Pills */}
+            <div className="space-y-2">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                Quick Add / Remove Assets (Max 5):
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {assets.map((a) => {
+                  const isChecked = compareSymbols.includes(a.symbol);
+                  return (
+                    <button
+                      key={a.symbol}
+                      type="button"
+                      onClick={() => {
+                        setCompareSymbols((prev) =>
+                          prev.includes(a.symbol)
+                            ? prev.filter((s) => s !== a.symbol)
+                            : [...prev, a.symbol].slice(0, 5)
+                        );
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border flex items-center gap-1.5 ${
+                        isChecked
+                          ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-bold shadow-sm'
+                          : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
+                      }`}
+                    >
+                      <span>{isChecked ? '✓' : '+'}</span>
+                      <span>{a.symbol}</span>
+                      <span className={`text-[10px] ${isChecked ? 'text-slate-900' : 'text-slate-500'}`}>
+                        ({a.cagr3y || '15%'})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            {/* Comparison Table / Empty State */}
+            {comparedAssets.length > 0 ? (
+              <div className="overflow-x-auto rounded-2xl border border-slate-800/80">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-900/90 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800 text-[10px]">
+                    <tr>
+                      <th className="py-3 px-4">Symbol / Name</th>
+                      <th className="py-3 px-4">Category</th>
+                      <th className="py-3 px-4 text-right">Current Price</th>
+                      <th className="py-3 px-4 text-right">Day Return</th>
+                      <th className="py-3 px-4 text-right text-emerald-400">3Y CAGR</th>
+                      <th className="py-3 px-4 text-right">P/E Ratio</th>
+                      <th className="py-3 px-4 text-center">Risk Level</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60 font-mono">
+                    {comparedAssets.map((a) => (
+                      <tr key={a.symbol} className="hover:bg-slate-800/40 transition-colors">
+                        <td className="py-3.5 px-4 font-sans">
+                          <div className="font-bold text-white text-xs flex items-center gap-1.5">
+                            <span>{a.symbol}</span>
+                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">
+                              {a.exchange}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-400 truncate max-w-[200px]">{a.name}</div>
+                        </td>
+                        <td className="py-3.5 px-4 font-sans text-slate-300">
+                          <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">
+                            {a.category}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-right text-white font-bold">
+                          ₹{a.price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </td>
+                        <td className={`py-3.5 px-4 text-right font-bold ${a.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                          {a.change >= 0 ? '+' : ''}{a.change}%
+                        </td>
+                        <td className="py-3.5 px-4 text-right text-emerald-400 font-bold text-sm">
+                          {a.cagr3y}
+                        </td>
+                        <td className="py-3.5 px-4 text-right text-slate-300">{a.peRatio}</td>
+                        <td className="py-3.5 px-4 text-center">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            {a.riskLevel}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-sans">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => navigate('/simulator', { state: { asset: a } })}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-bold text-[11px] border border-emerald-500/30 transition-colors flex items-center gap-1"
+                              title="Simulate 5-Year Return in Growth Engine"
+                            >
+                              <Calculator className="w-3 h-3" />
+                              <span>Simulate 5Y</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setCompareSymbols((prev) => prev.filter((s) => s !== a.symbol))}
+                              className="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                              title="Remove from comparison"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="p-8 text-center rounded-2xl bg-slate-900/60 border border-slate-800 text-slate-400 text-xs">
+                <Scale className="w-8 h-8 mx-auto mb-2 text-slate-600" />
+                <p className="font-semibold text-slate-300">No assets selected for comparison</p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Click any of the asset buttons above to start comparing them side by side.
+                </p>
+              </div>
+            )}
           </div>
         )}
       </main>
