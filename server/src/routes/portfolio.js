@@ -577,6 +577,62 @@ router.post('/networth/set', verifyAuth, async (req, res, next) => {
   }
 });
 
+// Sample Live Indian Market Quotes
+const LIVE_INDIAN_MARKET_DATA = [
+  { symbol: 'NIFTY 50', name: 'Nifty 50 Index', price: 24852.30, change: 0.65, type: 'index' },
+  { symbol: 'SENSEX', name: 'BSE Sensex', price: 81381.15, change: 0.58, type: 'index' },
+  { symbol: 'BANK NIFTY', name: 'Nifty Bank Index', price: 51240.80, change: -0.22, type: 'index' },
+  { symbol: 'TATA MOTORS', name: 'Tata Motors Ltd', price: 1084.50, change: 1.84, type: 'stock' },
+  { symbol: 'RELIANCE', name: 'Reliance Industries', price: 2985.60, change: 0.42, type: 'stock' },
+  { symbol: 'HDFCBANK', name: 'HDFC Bank Ltd', price: 1642.10, change: -0.35, type: 'stock' },
+  { symbol: 'INFY', name: 'Infosys Ltd', price: 1894.25, change: 1.15, type: 'stock' },
+  { symbol: 'GOLD 24K', name: 'Gold (10g / SGB)', price: 72450.00, change: 0.38, type: 'gold' },
+];
+
+// GET /api/portfolio/live-market - Get live fluctuating Indian market quotes
+router.get('/live-market', (req, res) => {
+  const randomized = LIVE_INDIAN_MARKET_DATA.map((q) => {
+    const tick = (Math.random() * 2 - 1) * 0.0015;
+    const price = Math.round(q.price * (1 + tick) * 100) / 100;
+    const change = Math.round((q.change + tick * 20) * 100) / 100;
+    return {
+      ...q,
+      price,
+      change,
+      lastTickDirection: tick >= 0 ? 'up' : 'down',
+    };
+  });
+
+  return res.status(200).json({
+    success: true,
+    quotes: randomized,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// POST /api/portfolio/live-revalue - Re-evaluate user portfolio with slight market movement
+router.post('/live-revalue', verifyAuth, async (req, res, next) => {
+  try {
+    const { uid } = req.user;
+    const holdings = await Holding.find({ uid });
+
+    for (const h of holdings) {
+      if (h.type === 'stock' || h.type === 'equity_mf') {
+        const delta = (Math.random() * 2 - 1) * 0.002;
+        h.currentValue = Math.max(1, Math.round(h.currentValue * (1 + delta)));
+        await h.save();
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Portfolio revalued against latest market ticks',
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;
 
 

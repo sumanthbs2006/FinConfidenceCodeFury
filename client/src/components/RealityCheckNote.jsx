@@ -120,38 +120,7 @@ export const RealityCheckNote = ({ benchmarkData, onConfirm, onBack, submitting 
       <p className="text-[11px] text-slate-500 text-center font-mono">
         * Illustrative sample volatility benchmark data, not live broker market quotes.
       </p>
-
-      {/* Action Buttons */}
-      <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          disabled={submitting}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Edit Details</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onConfirm}
-          disabled={submitting}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all disabled:opacity-50"
-        >
-          {submitting ? (
-            <>
-              <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-              <span>Adding Holding...</span>
-            </>
-          ) : (
-            <>
-              <span>Proceed & Add Anyway</span>
-              <ArrowRight className="w-4 h-4" />
-            </>
-          )}
-        </button>
-      </div>
     </div>
   );
 };
+
