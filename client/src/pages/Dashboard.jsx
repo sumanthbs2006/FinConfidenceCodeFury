@@ -7,7 +7,6 @@ import { AllocationPieChart } from '../components/AllocationPieChart';
 import { CashFlowChart } from '../components/CashFlowChart';
 import { HoldingsTable } from '../components/HoldingsTable';
 import { CsvUploadModal } from '../components/CsvUploadModal';
-import { LoadSampleDataButton } from '../components/LoadSampleDataButton';
 import { RiskMismatchBanner } from '../components/RiskMismatchBanner';
 import { InsightsChatModal } from '../components/InsightsChatModal';
 import { LiveMarketTicker } from '../components/LiveMarketTicker';
@@ -168,8 +167,6 @@ export const Dashboard = () => {
               <Bot className="w-4 h-4" />
               <span>AI Chat</span>
             </button>
-
-            <LoadSampleDataButton onSuccess={fetchPortfolioData} />
 
             <button
               type="button"
@@ -340,8 +337,6 @@ export const Dashboard = () => {
                 <Wallet className="w-4 h-4" />
                 <span>Enter Initial Net Worth</span>
               </button>
-
-              <LoadSampleDataButton onSuccess={fetchPortfolioData} />
             </div>
           </div>
         )}
