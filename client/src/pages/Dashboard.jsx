@@ -234,8 +234,8 @@ export const Dashboard = () => {
           </div>
         </div>
 
-        {/* 3 Summary Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        {/* 2 Summary Metric Cards: Total Net Worth & Calibrated Profile */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
           {/* Card 1: Total Net Worth (with direct edit / set entry) */}
           <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between group">
             <div className="flex items-center justify-between text-slate-400 mb-2">
@@ -271,26 +271,7 @@ export const Dashboard = () => {
             </div>
           </div>
 
-          {/* Card 2: Asset Diversity */}
-          <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium uppercase tracking-wider">Asset Diversity</span>
-              <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
-                <Layers className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <p className="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight">
-                {summary?.holdingCount || 0}{' '}
-                <span className="text-base font-normal text-slate-400">Holdings</span>
-              </p>
-              <p className="text-[11px] text-slate-400 mt-1">
-                Across {summary?.allocationByType?.length || 0} distinct asset classes
-              </p>
-            </div>
-          </div>
-
-          {/* Card 3: Stated Risk Profile */}
+          {/* Card 2: Stated Risk Profile */}
           <div
             onClick={() => navigate('/risk-result')}
             className="glass-panel glass-panel-hover p-5 rounded-2xl border border-slate-800 flex flex-col justify-between cursor-pointer group"
