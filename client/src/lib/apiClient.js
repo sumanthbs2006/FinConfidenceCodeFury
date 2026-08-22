@@ -1,6 +1,6 @@
 import { auth } from './firebase';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://finconfidencecodefury-1.onrender.com';
 
 /**
  * Shared API Client that automatically attaches the user-specific ID Token
