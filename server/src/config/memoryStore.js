@@ -220,6 +220,7 @@ export const memoryStore = {
   transactions: new MemoryCollection('transactions'),
   goals: new MemoryCollection('goals'),
   insights: new MemoryCollection('insights'),
+  bankAccounts: new MemoryCollection('bankAccounts'),
 };
 
 function saveStoreToDisk() {
@@ -230,6 +231,7 @@ function saveStoreToDisk() {
       transactions: memoryStore.transactions.items,
       goals: memoryStore.goals.items,
       insights: memoryStore.insights.items,
+      bankAccounts: memoryStore.bankAccounts.items,
     };
     const dir = path.dirname(DATA_STORE_PATH);
     if (!fs.existsSync(dir)) {
@@ -252,7 +254,8 @@ function loadStoreFromDisk() {
         if (data.transactions) memoryStore.transactions.items = data.transactions;
         if (data.goals) memoryStore.goals.items = data.goals;
         if (data.insights) memoryStore.insights.items = data.insights;
-        console.log(`[DataStore] Loaded persistent data: ${data.users?.length || 0} users, ${data.holdings?.length || 0} holdings, ${data.goals?.length || 0} goals.`);
+        if (data.bankAccounts) memoryStore.bankAccounts.items = data.bankAccounts;
+        console.log(`[DataStore] Loaded persistent data: ${data.users?.length || 0} users, ${data.holdings?.length || 0} holdings, ${data.bankAccounts?.length || 0} bank accounts.`);
       }
     }
   } catch (e) {

@@ -86,3 +86,18 @@ export const DBInsight = {
   create: (doc) => (isConnected() ? Insight.create(doc) : memoryStore.insights.create(doc)),
   deleteMany: (filter = {}) => (isConnected() ? Insight.deleteMany(filter) : memoryStore.insights.deleteMany(filter)),
 };
+
+export const DBBankAccount = {
+  find: (filter = {}) => memoryStore.bankAccounts.find(filter),
+  findOne: (filter = {}) => memoryStore.bankAccounts.findOne(filter),
+  findById: (id) => memoryStore.bankAccounts.findById(id),
+  create: (doc) => memoryStore.bankAccounts.create(doc),
+  insertMany: (docs = []) => memoryStore.bankAccounts.insertMany(docs),
+  findOneAndUpdate: (filter, update, options = {}) =>
+    memoryStore.bankAccounts.findOneAndUpdate(filter, update, options),
+  findByIdAndUpdate: (id, update, options = {}) =>
+    memoryStore.bankAccounts.findByIdAndUpdate(id, update, options),
+  findOneAndDelete: (filter = {}) => memoryStore.bankAccounts.findOneAndDelete(filter),
+  findByIdAndDelete: (id) => memoryStore.bankAccounts.findByIdAndDelete(id),
+  deleteMany: (filter = {}) => memoryStore.bankAccounts.deleteMany(filter),
+};

@@ -19,6 +19,7 @@ import {
   Layers,
   Link2,
   CandlestickChart,
+  Landmark,
 } from 'lucide-react';
 
 export const TopNav = ({ onRefreshData }) => {
@@ -224,6 +225,17 @@ export const TopNav = ({ onRefreshData }) => {
                           >
                             <CreditCard className="w-4 h-4 text-slate-400" />
                             <span>Spend Analysis</span>
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              setUserDropdownOpen(false);
+                              navigate('/settings');
+                            }}
+                            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+                          >
+                            <Landmark className="w-4 h-4 text-emerald-400" />
+                            <span>Linked Bank & Savings</span>
                           </button>
 
                           <button

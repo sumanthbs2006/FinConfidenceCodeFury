@@ -14,6 +14,7 @@ import spendRoutes from './routes/spend.js';
 import insightsRoutes from './routes/insights.js';
 import brokerRoutes from './routes/broker.js';
 import marketRoutes from './routes/market.js';
+import { router as bankAccountsRoutes } from './routes/bankAccounts.js';
 import { notFoundHandler, globalErrorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -64,6 +65,7 @@ app.use('/api/spend', spendRoutes);
 app.use('/api/insights', insightsRoutes);
 app.use('/api/broker', brokerRoutes);
 app.use('/api/market', marketRoutes);
+app.use('/api/bank-accounts', bankAccountsRoutes);
 
 
 
