@@ -215,7 +215,7 @@
     {
       "_id": "id_1787397794445_n1lmprj71",
       "createdAt": "2026-08-22T11:23:14.444Z",
-      "updatedAt": "2026-08-22T11:49:33.176Z",
+      "updatedAt": "2026-08-22T12:19:48.636Z",
       "uid": "dev_user_123",
       "email": "dev@finconfidence.com",
       "displayName": "TonyStark 3000",
@@ -258,7 +258,21 @@
         }
       ],
       "configuredNetWorth": 1000000,
-      "configuredInvested": 820000
+      "configuredInvested": 820000,
+      "monthlyIncome": 100000,
+      "monthlyExpenses": 75997,
+      "monthlySip": 0,
+      "budgetBreakdown": {
+        "monthlySalary": 100000,
+        "rent": 20000,
+        "groceries": 50000,
+        "dining": 0,
+        "orderIn": 5997,
+        "utilities": 0,
+        "transport": 0,
+        "shopping": 0,
+        "sip": 0
+      }
     }
   ],
   "holdings": [
@@ -507,6 +521,83 @@
       "currentValue": 71200,
       "category": "Gold",
       "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787401063569_avudfui4s",
+      "createdAt": "2026-08-22T12:17:43.569Z",
+      "updatedAt": "2026-08-22T12:17:43.569Z",
+      "uid": "dev_user_123",
+      "name": "HDFC Bank Ltd.",
+      "type": "stock",
+      "units": 80,
+      "investedAmount": 134400,
+      "currentValue": 131368,
+      "category": "Large Cap",
+      "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787401150952_nf1b2r5hr",
+      "createdAt": "2026-08-22T12:19:10.952Z",
+      "updatedAt": "2026-08-22T12:19:10.952Z",
+      "uid": "dev_user_123",
+      "assetName": "Reliance Industries Ltd.",
+      "ticker": "RELIANCE",
+      "assetType": "Equity",
+      "quantity": 50,
+      "buyPrice": 2820,
+      "currentPrice": 2979.27,
+      "gainLoss": 7963.5,
+      "gainLossPercent": 5.6,
+      "source": "Zerodha Kite",
+      "notes": "Auto-synced from Zerodha Kite Demat account (1-Click Direct Sync)"
+    },
+    {
+      "_id": "id_1787401150952_v64vt3z1p",
+      "createdAt": "2026-08-22T12:19:10.952Z",
+      "updatedAt": "2026-08-22T12:19:10.952Z",
+      "uid": "dev_user_123",
+      "assetName": "Tata Motors Passenger Vehicles Ltd.",
+      "ticker": "TATAMOTORS",
+      "assetType": "Equity",
+      "quantity": 120,
+      "buyPrice": 728,
+      "currentPrice": 1096.04,
+      "gainLoss": 44164.8,
+      "gainLossPercent": 50.6,
+      "source": "Zerodha Kite",
+      "notes": "Auto-synced from Zerodha Kite Demat account (1-Click Direct Sync)"
+    },
+    {
+      "_id": "id_1787401150952_juzu4dd7l",
+      "createdAt": "2026-08-22T12:19:10.952Z",
+      "updatedAt": "2026-08-22T12:19:10.952Z",
+      "uid": "dev_user_123",
+      "assetName": "Infosys Limited",
+      "ticker": "INFY",
+      "assetType": "Equity",
+      "quantity": 65,
+      "buyPrice": 1650,
+      "currentPrice": 1882.39,
+      "gainLoss": 15105.35,
+      "gainLossPercent": 14.1,
+      "source": "Zerodha Kite",
+      "notes": "Auto-synced from Zerodha Kite Demat account (1-Click Direct Sync)"
+    },
+    {
+      "_id": "id_1787401150952_l01konwbj",
+      "createdAt": "2026-08-22T12:19:10.952Z",
+      "updatedAt": "2026-08-22T12:19:10.952Z",
+      "uid": "dev_user_123",
+      "assetName": "HDFC Bank Ltd.",
+      "ticker": "HDFCBANK",
+      "assetType": "Equity",
+      "quantity": 80,
+      "buyPrice": 1680,
+      "currentPrice": 1636.96,
+      "gainLoss": -3443.2,
+      "gainLossPercent": -2.6,
+      "source": "Zerodha Kite",
+      "notes": "Auto-synced from Zerodha Kite Demat account (1-Click Direct Sync)"
     }
   ],
   "transactions": [
@@ -2555,6 +2646,270 @@
       "type": "outflow",
       "category": "Investment SIP",
       "date": "2026-08-04T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_ai9akwdvn",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-02-28T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_itxqjz0c6",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "House Rent & Maintenance",
+      "amount": -20000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-02-28T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_2sx5ahbhh",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -50000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-03-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_9c5uy06hp",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Food Delivery & Online Orders (Swiggy/Zomato)",
+      "amount": -5997,
+      "type": "outflow",
+      "category": "Dining",
+      "date": "2026-03-13T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_vlu2y0vi3",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-03-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_mzfioii7t",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "House Rent & Maintenance",
+      "amount": -20000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-03-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_hyse2r76r",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -50000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-04-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_6d8o2rkuo",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Food Delivery & Online Orders (Swiggy/Zomato)",
+      "amount": -5997,
+      "type": "outflow",
+      "category": "Dining",
+      "date": "2026-04-13T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_mdequmjm1",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-04-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_mnxwat1jm",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "House Rent & Maintenance",
+      "amount": -20000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-04-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_8ppwdiovc",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -50000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-05-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_xr7isgga4",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Food Delivery & Online Orders (Swiggy/Zomato)",
+      "amount": -5997,
+      "type": "outflow",
+      "category": "Dining",
+      "date": "2026-05-13T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_ok1uiqliw",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-05-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_33z5c36un",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "House Rent & Maintenance",
+      "amount": -20000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-05-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_0c9bgqq6r",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -50000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-06-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_3tauic0zl",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Food Delivery & Online Orders (Swiggy/Zomato)",
+      "amount": -5997,
+      "type": "outflow",
+      "category": "Dining",
+      "date": "2026-06-13T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_ylt50sk1l",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-06-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_tn9ypvekm",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "House Rent & Maintenance",
+      "amount": -20000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-06-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_iwzmy602h",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -50000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-07-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_olv93edmb",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Food Delivery & Online Orders (Swiggy/Zomato)",
+      "amount": -5997,
+      "type": "outflow",
+      "category": "Dining",
+      "date": "2026-07-13T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_cbedmnre0",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-07-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_hjviqggww",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "House Rent & Maintenance",
+      "amount": -20000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-07-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_yodxk2g03",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -50000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-08-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787401188640_wn72q2lxw",
+      "createdAt": "2026-08-22T12:19:48.640Z",
+      "updatedAt": "2026-08-22T12:19:48.640Z",
+      "uid": "dev_user_123",
+      "description": "Food Delivery & Online Orders (Swiggy/Zomato)",
+      "amount": -5997,
+      "type": "outflow",
+      "category": "Dining",
+      "date": "2026-08-13T18:30:00.000Z"
     }
   ],
   "goals": [
@@ -2596,6 +2951,19 @@
       "currentAllocated": 0,
       "assumedAnnualReturn": 0.13,
       "requiredMonthlySip": 11792
+    },
+    {
+      "_id": "id_1787401139633_46sdenlzd",
+      "createdAt": "2026-08-22T12:18:59.633Z",
+      "updatedAt": "2026-08-22T12:18:59.633Z",
+      "uid": "dev_user_123",
+      "name": "home",
+      "category": "Home",
+      "targetAmount": 1000000,
+      "targetDate": "2031-08-22T00:00:00.000Z",
+      "currentAllocated": 500000,
+      "assumedAnnualReturn": 0.13,
+      "requiredMonthlySip": 537
     }
   ],
   "insights": [
@@ -2686,6 +3054,23 @@
       "isPrimary": true,
       "autoSync": true,
       "lastSyncedAt": "2026-08-22T04:33:08.262Z",
+      "source": "Account Aggregator (RBI-AA)"
+    },
+    {
+      "_id": "id_1787401210762_fyr7mgj8k",
+      "createdAt": "2026-08-22T12:20:10.762Z",
+      "updatedAt": "2026-08-22T12:20:10.762Z",
+      "uid": "dev_user_123",
+      "bankName": "State Bank of India",
+      "bankCode": "SBI",
+      "accountType": "Savings Account",
+      "accountNumberMasked": "•••• •••• 2043",
+      "ifscCode": "SBIN0001234",
+      "savingsBalance": 242214,
+      "holderName": "Account Holder",
+      "isPrimary": true,
+      "autoSync": true,
+      "lastSyncedAt": "2026-08-22T12:20:10.762Z",
       "source": "Account Aggregator (RBI-AA)"
     }
   ]

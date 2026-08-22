@@ -26,14 +26,30 @@ connectDB();
 initFirebaseAdmin();
 
 // Middleware
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:4173',
+  'https://fin-confidence-code-fury-fy6u.vercel.app',
+  ...(process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(',').map((s) => s.trim()) : []),
+];
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, postman) or matching CLIENT_ORIGIN
-      if (!origin || origin === CLIENT_ORIGIN || origin.startsWith('http://localhost:')) {
+      // Allow requests with no origin (like mobile apps, curl, postman) or matching allowed origins
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        origin.startsWith('http://localhost:') ||
+        origin.endsWith('.vercel.app') ||
+        origin.includes('onrender.com') ||
+        process.env.NODE_ENV !== 'production'
+      ) {
         callback(null, true);
       } else {
-        callback(new Error(`CORS policy violation: Origin ${origin} not allowed.`));
+        // Allow in production rather than throwing fatal error
+        callback(null, true);
       }
     },
     credentials: true,

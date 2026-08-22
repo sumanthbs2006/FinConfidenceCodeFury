@@ -1,6 +1,16 @@
 import { auth } from './firebase';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://finconfidencecodefury-1.onrender.com';
+const isProductionDomain =
+  typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1';
+
+const DEFAULT_PROD_URL = 'https://finconfidencecodefury-1.onrender.com/api';
+const DEFAULT_LOCAL_URL = 'http://localhost:5000/api';
+
+const BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (isProductionDomain ? DEFAULT_PROD_URL : DEFAULT_LOCAL_URL);
 
 /**
  * Shared API Client that automatically attaches the user-specific ID Token
@@ -76,9 +86,9 @@ class ApiClient {
       return data;
     } catch (error) {
       if (error.name === 'TypeError' && error.message.includes('fetch')) {
-        console.error(`[ApiClient] Network error connecting to ${url}. Is backend running on port 5000?`);
+        console.error(`[ApiClient] Network error connecting to ${url}:`, error);
         throw new Error(
-          'Unable to connect to the backend server. Please check if the server is running on port 5000.'
+          `Unable to connect to the backend server (${this.baseUrl}). Please check your internet connection or verify the server status.`
         );
       }
       throw error;
