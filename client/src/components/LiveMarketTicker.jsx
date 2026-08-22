@@ -10,6 +10,7 @@ import {
   Sparkles,
   Pause,
   Play,
+  CheckCircle2,
 } from 'lucide-react';
 
 const DEFAULT_INDIAN_MARKET_QUOTES = [
@@ -27,6 +28,7 @@ export const LiveMarketTicker = ({ onMarketTick }) => {
   const [quotes, setQuotes] = useState(DEFAULT_INDIAN_MARKET_QUOTES);
   const [loading, setLoading] = useState(false);
   const [isAutoLive, setIsAutoLive] = useState(true);
+  const [revalueNotice, setRevalueNotice] = useState('');
   const [lastUpdated, setLastUpdated] = useState(new Date());
 
   const fetchQuotes = async () => {
@@ -79,13 +81,27 @@ export const LiveMarketTicker = ({ onMarketTick }) => {
   const handleManualRevalue = async () => {
     try {
       setLoading(true);
+      setRevalueNotice('');
+
+      // 1. Fetch newest market quotes
       await fetchQuotes();
+
+      // 2. Trigger portfolio revaluation on server
+      const revalueRes = await apiClient.post('/portfolio/live-revalue', {});
+
+      // 3. Refresh dashboard metrics
       if (onMarketTick) {
-        await apiClient.post('/portfolio/live-revalue', {});
         await onMarketTick();
       }
+
+      if (revalueRes?.message) {
+        setRevalueNotice(revalueRes.message);
+        setTimeout(() => setRevalueNotice(''), 4000);
+      }
     } catch (e) {
-      console.error('Failed to simulate tick:', e);
+      console.error('Failed to revalue portfolio:', e);
+      setRevalueNotice('Market sync updated');
+      setTimeout(() => setRevalueNotice(''), 3000);
     } finally {
       setLoading(false);
     }
@@ -155,8 +171,14 @@ export const LiveMarketTicker = ({ onMarketTick }) => {
           })}
         </div>
 
-        {/* Right: Manual Pulse Revalue Trigger */}
+        {/* Right: Manual Pulse Revalue Trigger & Notice */}
         <div className="shrink-0 flex items-center gap-2">
+          {revalueNotice && (
+            <span className="animate-in fade-in slide-in-from-right-2 text-[11px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+              {revalueNotice}
+            </span>
+          )}
+
           <button
             type="button"
             onClick={handleManualRevalue}

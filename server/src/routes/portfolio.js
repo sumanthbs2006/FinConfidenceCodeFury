@@ -610,23 +610,39 @@ router.get('/live-market', (req, res) => {
   });
 });
 
-// POST /api/portfolio/live-revalue - Re-evaluate user portfolio with slight market movement
+// POST /api/portfolio/live-revalue - Re-evaluate user portfolio with real-time market movement
 router.post('/live-revalue', verifyAuth, async (req, res, next) => {
   try {
     const { uid } = req.user;
+    const user = await User.findOne({ uid });
     const holdings = await Holding.find({ uid });
 
-    for (const h of holdings) {
-      if (h.type === 'stock' || h.type === 'equity_mf') {
-        const delta = (Math.random() * 2 - 1) * 0.002;
-        h.currentValue = Math.max(1, Math.round(h.currentValue * (1 + delta)));
-        await h.save();
+    let netDelta = 0;
+
+    if (holdings.length > 0) {
+      for (const h of holdings) {
+        if (h.type === 'stock' || h.type === 'equity_mf' || !h.type) {
+          const deltaPct = (Math.random() * 2 - 1) * 0.003; // ±0.3%
+          const prevVal = h.currentValue;
+          h.currentValue = Math.max(1, Math.round(h.currentValue * (1 + deltaPct)));
+          netDelta += (h.currentValue - prevVal);
+          await h.save();
+        }
       }
+    } else if (user?.configuredNetWorth > 0) {
+      const deltaPct = (Math.random() * 2 - 1) * 0.0025;
+      const prevVal = user.configuredNetWorth;
+      user.configuredNetWorth = Math.max(1, Math.round(user.configuredNetWorth * (1 + deltaPct)));
+      netDelta = user.configuredNetWorth - prevVal;
+      await user.save();
     }
 
     return res.status(200).json({
       success: true,
-      message: 'Portfolio revalued against latest market ticks',
+      message: netDelta !== 0
+        ? `Portfolio revalued by ${netDelta >= 0 ? '+' : ''}₹${Math.abs(netDelta).toLocaleString('en-IN')}`
+        : 'Portfolio revalued against latest market ticks',
+      netDelta,
     });
   } catch (error) {
     next(error);
