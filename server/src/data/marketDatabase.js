@@ -244,67 +244,79 @@ export const INDIAN_MARKET_ASSETS = [
 ];
 
 /**
- * Generate realistic historical OHLC candlesticks based on timeframe
+ * Deterministic seeded PRNG for consistent historical candlesticks
  */
-export const generateCandlestickHistory = (basePrice, timeframe = '1M', volatility = 0.015) => {
-  const candles = [];
+function getSeedFromSymbol(symbol, timeframe) {
+  let hash = 0;
+  const str = `${symbol}_${timeframe}`;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash << 5) - hash + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+function seededRandom(seed) {
+  const x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+
+/**
+ * Generate stable historical OHLC candlesticks (past candles are fixed; only today's candle updates live)
+ */
+export const generateCandlestickHistory = (basePrice, timeframe = '1M', volatility = 0.015, symbol = 'ASSET') => {
+  const countMap = {
+    '1D': 24,
+    '1W': 7,
+    '1M': 30,
+    '3M': 60,
+    '6M': 90,
+    '1Y': 120,
+    '5Y': 150,
+  };
+  const count = countMap[timeframe] || 30;
+  const intervalMinutesMap = {
+    '1D': 15,
+    '1W': 60 * 24,
+    '1M': 60 * 24,
+    '3M': 60 * 24,
+    '6M': 60 * 24 * 2,
+    '1Y': 60 * 24 * 3,
+    '5Y': 60 * 24 * 12,
+  };
+  const intervalMinutes = intervalMinutesMap[timeframe] || 60 * 24;
+
   const now = new Date();
+  let seed = getSeedFromSymbol(symbol, timeframe);
 
-  let count = 30;
-  let intervalMinutes = 60 * 24; // 1 day
-
-  switch (timeframe) {
-    case '1D':
-      count = 24; // 24 hourly ticks
-      intervalMinutes = 15;
-      break;
-    case '1W':
-      count = 7;
-      intervalMinutes = 60 * 24;
-      break;
-    case '1M':
-      count = 30;
-      intervalMinutes = 60 * 24;
-      break;
-    case '3M':
-      count = 60;
-      intervalMinutes = 60 * 24;
-      break;
-    case '6M':
-      count = 90;
-      intervalMinutes = 60 * 24 * 2;
-      break;
-    case '1Y':
-      count = 120;
-      intervalMinutes = 60 * 24 * 3;
-      break;
-    case '5Y':
-      count = 150;
-      intervalMinutes = 60 * 24 * 12;
-      break;
-    default:
-      count = 30;
+  // Generate deterministic baseline prices
+  const prices = [basePrice];
+  for (let i = 1; i < count; i++) {
+    const r1 = seededRandom(seed++);
+    const drift = (r1 * 2 - 0.98) * volatility;
+    prices.unshift(prices[0] * (1 - drift));
   }
 
-  // Work backward from current price
-  let currentClose = basePrice;
   const rawCandles = [];
-
   for (let i = 0; i < count; i++) {
     const candleTime = new Date(now.getTime() - (count - 1 - i) * intervalMinutes * 60 * 1000);
+    const p = prices[i];
     
-    // Simulate trend + random walk
-    const drift = (Math.random() * 2 - 0.98) * volatility;
-    const open = Math.round(currentClose * (1 - drift * 0.4) * 100) / 100;
-    const close = Math.round(currentClose * 100) / 100;
+    const rOpen = seededRandom(seed++);
+    const rHigh = seededRandom(seed++);
+    const rLow = seededRandom(seed++);
+    const rVol = seededRandom(seed++);
+
+    const openDrift = (rOpen * 2 - 1) * volatility * 0.4;
+    const open = Math.round(p * (1 - openDrift) * 100) / 100;
+    const close = Math.round(p * 100) / 100;
     
-    const wickHigh = Math.max(open, close) * (1 + Math.random() * volatility * 0.8);
-    const wickLow = Math.min(open, close) * (1 - Math.random() * volatility * 0.8);
+    const wickHigh = Math.max(open, close) * (1 + rHigh * volatility * 0.7);
+    const wickLow = Math.min(open, close) * (1 - rLow * volatility * 0.7);
     
     const high = Math.round(wickHigh * 100) / 100;
     const low = Math.round(wickLow * 100) / 100;
-    const volume = Math.round(50000 + Math.random() * 250000);
-
+    const volume = Math.round(50000 + rVol * 250000);
     const isBullish = close >= open;
 
     rawCandles.push({
@@ -319,9 +331,8 @@ export const generateCandlestickHistory = (basePrice, timeframe = '1M', volatili
       volume,
       isBullish,
       changePercent: Math.round(((close - open) / open) * 10000) / 100,
+      isLiveToday: i === count - 1, // Marks today's live candle
     });
-
-    currentClose = open * (1 + (Math.random() * 2 - 0.98) * volatility * 0.5);
   }
 
   return rawCandles;

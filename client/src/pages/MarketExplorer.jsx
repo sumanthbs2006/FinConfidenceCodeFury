@@ -87,28 +87,56 @@ export const MarketExplorer = () => {
     }
   }, []);
 
+  // Fetch historical candlestick series ONLY when active asset symbol or timeframe changes
   useEffect(() => {
-    if (selectedAsset) {
+    if (selectedAsset?.symbol) {
       fetchChartHistory(selectedAsset.symbol, timeframe);
     }
-  }, [selectedAsset, timeframe, fetchChartHistory]);
+  }, [selectedAsset?.symbol, timeframe, fetchChartHistory]);
 
-  // Live 2-second price tick for active asset
+  // Live 2-second price tick: strictly updates today's active candle while keeping all past candles constant
   useEffect(() => {
     if (!selectedAsset) return;
 
     const interval = setInterval(() => {
+      const tick = (Math.random() * 2 - 1) * 0.0012;
+
       setSelectedAsset((prev) => {
         if (!prev) return prev;
-        const tick = (Math.random() * 2 - 1) * 0.0012;
         const newPrice = Math.round(prev.price * (1 + tick) * 100) / 100;
         const newChange = Math.round((prev.change + tick * 20) * 100) / 100;
+
         return {
           ...prev,
           price: newPrice,
           change: newChange,
           lastTick: tick >= 0 ? 'up' : 'down',
         };
+      });
+
+      // Update strictly the last candle (today's current live session candle)
+      setCandles((prevCandles) => {
+        if (!prevCandles || prevCandles.length === 0) return prevCandles;
+        const copy = [...prevCandles];
+        const lastIdx = copy.length - 1;
+        const last = copy[lastIdx];
+
+        const updatedClose = Math.round(last.close * (1 + tick) * 100) / 100;
+        const updatedHigh = Math.max(last.high, updatedClose);
+        const updatedLow = Math.min(last.low, updatedClose);
+        const isBullish = updatedClose >= last.open;
+        const changePercent = Math.round(((updatedClose - last.open) / last.open) * 10000) / 100;
+
+        copy[lastIdx] = {
+          ...last,
+          close: updatedClose,
+          high: updatedHigh,
+          low: updatedLow,
+          isBullish,
+          changePercent,
+        };
+
+        return copy;
       });
     }, 2000);
 

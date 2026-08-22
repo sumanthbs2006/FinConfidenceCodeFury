@@ -141,9 +141,17 @@ export const StockCandleChart = ({
         <div className="flex flex-wrap items-center gap-3 text-xs">
           {activeCandle ? (
             <>
-              <span className="font-mono text-slate-400 font-semibold bg-slate-900 px-2 py-0.5 rounded-lg border border-slate-800">
-                {activeCandle.dateLabel}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-slate-400 font-semibold bg-slate-900 px-2 py-0.5 rounded-lg border border-slate-800">
+                  {activeCandle.dateLabel}
+                </span>
+                {activeCandle.isLiveToday && (
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase tracking-wider">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                    <span>Live Today</span>
+                  </span>
+                )}
+              </div>
               <span className="font-mono text-slate-300">
                 <span className="text-slate-500 font-bold mr-1">O:</span>
                 ₹{activeCandle.open.toFixed(2)}

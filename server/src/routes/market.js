@@ -48,7 +48,12 @@ router.get('/history/:symbol', (req, res) => {
     (a) => a.symbol.toUpperCase() === symbol.toUpperCase()
   ) || INDIAN_MARKET_ASSETS[0];
 
-  const candles = generateCandlestickHistory(asset.price, timeframe, asset.riskLevel === 'Very High' ? 0.025 : 0.015);
+  const candles = generateCandlestickHistory(
+    asset.price,
+    timeframe,
+    asset.riskLevel === 'Very High' ? 0.025 : 0.015,
+    asset.symbol
+  );
 
   // Compute Moving Averages
   const ma20 = [];
