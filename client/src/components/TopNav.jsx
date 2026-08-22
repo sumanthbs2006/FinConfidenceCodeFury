@@ -33,19 +33,6 @@ export const TopNav = ({ onRefreshData }) => {
     navigate('/');
   };
 
-  const getRiskBadgeColor = (profile) => {
-    switch (profile) {
-      case 'Conservative':
-        return 'bg-blue-500/10 text-blue-400 border-blue-500/30 hover:bg-blue-500/20';
-      case 'Balanced':
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20';
-      case 'Aggressive':
-        return 'bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20';
-      default:
-        return 'bg-slate-700/40 text-slate-400 border-slate-600/40 hover:bg-slate-700/60';
-    }
-  };
-
   const navLinks = [
     { label: 'Wealth Office', path: '/dashboard', icon: LayoutDashboard },
     { label: 'My Holdings', path: '/holdings', icon: Layers },
@@ -133,21 +120,6 @@ export const TopNav = ({ onRefreshData }) => {
             {/* User Section & Actions */}
             {user && (
               <div className="flex items-center gap-3">
-                {/* Risk Profile Pill */}
-                <button
-                  onClick={() => navigate('/risk-result')}
-                  className={`hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${getRiskBadgeColor(
-                    mongoUser?.riskProfile
-                  )}`}
-                >
-                  <Shield className="w-3.5 h-3.5" />
-                  <span>
-                    {mongoUser?.riskProfile
-                      ? `${mongoUser.riskProfile} Risk`
-                      : 'Profile Pending'}
-                  </span>
-                </button>
-
                 {/* User Profile Dropdown */}
                 <div className="relative">
                   <button
