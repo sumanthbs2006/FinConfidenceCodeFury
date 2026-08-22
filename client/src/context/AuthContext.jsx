@@ -212,14 +212,10 @@ export const AuthProvider = ({ children }) => {
   const signInWithGoogle = async () => {
     setAuthError(null);
 
-    // 1. If Firebase is active and configured, try Firebase Popup with 6s race timeout
+    // 1. If Firebase is active and configured, use real Firebase Google Popup
     if (isFirebaseClientConfigured() && auth) {
       try {
-        const popupPromise = signInWithPopup(auth, googleProvider);
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Firebase popup timeout')), 6000)
-        );
-        const result = await Promise.race([popupPromise, timeoutPromise]);
+        const result = await signInWithPopup(auth, googleProvider);
         if (result && result.user) {
           const loggedUser = result.user;
           localStorage.removeItem('finconfidence_demo_user');
@@ -228,13 +224,19 @@ export const AuthProvider = ({ children }) => {
           return { user: loggedUser, profile: synced };
         }
       } catch (error) {
-        console.warn('[AuthContext] Firebase popup notice:', error.message);
+        console.warn('[AuthContext] Firebase popup notice:', error.code, error.message);
+        if (error.code === 'auth/popup-closed-by-user') {
+          throw new Error('Google Sign-In popup was closed. Please try again.');
+        }
+        if (error.code === 'auth/unauthorized-domain') {
+          console.warn('[AuthContext] Vercel domain needs to be added to Firebase Authorized Domains.');
+        }
       }
     }
 
     // 2. Direct Google OAuth with Client ID (GSI Token Client)
     try {
-      const googleUser = await promptGoogleSignIn(6000);
+      const googleUser = await promptGoogleSignIn(15000);
       googleUser.getIdToken = async () => `demo_token_${googleUser.uid}`;
       localStorage.setItem('finconfidence_demo_user', JSON.stringify(googleUser));
       setUser(googleUser);
