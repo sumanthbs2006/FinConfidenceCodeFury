@@ -11,17 +11,8 @@ import { getLiveMarketQuotes } from '../data/liveMarketData.js';
 
 const router = express.Router();
 
-// Auto-seed demo investor account if empty
-const ensureDemoAccountData = async (uid) => {
-  if (uid === 'demo_user_123') {
-    const existing = await Holding.find({ uid });
-    if (!existing || existing.length === 0) {
-      await Holding.insertMany(getSampleHoldings(uid));
-      await Transaction.insertMany(getSampleTransactions(uid));
-      console.log(`[Portfolio] Auto-seeded demo investor account with realistic Indian portfolio.`);
-    }
-  }
-};
+// Keep all accounts cleanly initialized at zero without auto-seeding dummy data
+const ensureDemoAccountData = async () => {};
 
 // Multer memory storage config (max 2MB)
 const upload = multer({
@@ -385,6 +376,10 @@ router.delete('/clear', verifyAuth, async (req, res, next) => {
     const { uid } = req.user;
     await Holding.deleteMany({ uid });
     await Transaction.deleteMany({ uid });
+    await User.findOneAndUpdate(
+      { uid },
+      { $set: { configuredNetWorth: 0, configuredInvested: 0 } }
+    );
 
     return res.status(200).json({
       success: true,

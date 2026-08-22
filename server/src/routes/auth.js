@@ -25,45 +25,8 @@ const syncUserSchema = z.object({
   googleId: z.string().optional(),
 });
 
-// Helper to pre-seed Demo Investor Account
-const seedDemoAccountData = async (demoUid) => {
-  try {
-    const existingHoldings = await Holding.find({ uid: demoUid });
-    if (!existingHoldings || existingHoldings.length === 0) {
-      await Holding.insertMany(getSampleHoldings(demoUid));
-      await Transaction.insertMany(getSampleTransactions(demoUid));
-
-      // Add 2 default goals for demo experience
-      const existingGoals = await Goal.find({ uid: demoUid });
-      if (!existingGoals || existingGoals.length === 0) {
-        await Goal.create({
-          uid: demoUid,
-          name: 'Retirement Corpus (Financial Freedom)',
-          targetAmount: 25000000, // ₹2.5 Crore
-          targetDate: new Date(Date.now() + 15 * 365 * 24 * 60 * 60 * 1000),
-          category: 'Retirement',
-          currentSavings: 850000,
-          expectedReturnRate: 12.0,
-          requiredMonthlySip: 36800,
-        });
-
-        await Goal.create({
-          uid: demoUid,
-          name: 'House Down Payment',
-          targetAmount: 3000000, // ₹30 Lakh
-          targetDate: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000),
-          category: 'Real Estate',
-          currentSavings: 450000,
-          expectedReturnRate: 10.0,
-          requiredMonthlySip: 28400,
-        });
-      }
-      console.log(`[Auth] Pre-seeded Demo Investor account with realistic Indian portfolio and goals.`);
-    }
-  } catch (err) {
-    console.error('Error pre-seeding demo account:', err);
-  }
-};
+// Ensure all accounts start with clean zero state without automatic dummy injection
+const seedDemoAccountData = async () => {};
 
 // POST /api/auth/register - Secure, Injection-Proof Email & Password Sign Up (STARTS AT ZERO)
 router.post('/register', async (req, res, next) => {
