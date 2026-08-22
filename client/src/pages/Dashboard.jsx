@@ -12,6 +12,7 @@ import { RiskMismatchBanner } from '../components/RiskMismatchBanner';
 import { InsightsChatModal } from '../components/InsightsChatModal';
 import { LiveMarketTicker } from '../components/LiveMarketTicker';
 import { SetNetWorthModal } from '../components/SetNetWorthModal';
+import { CandlestickGuide } from '../components/CandlestickGuide';
 import {
   Wallet,
   TrendingUp,
@@ -365,6 +366,9 @@ export const Dashboard = () => {
             onHoldingUpdated={fetchPortfolioData}
           />
         </div>
+
+        {/* Trading Candlesticks Intelligence & Price Action Guide */}
+        <CandlestickGuide />
       </main>
 
       {/* Modals */}
