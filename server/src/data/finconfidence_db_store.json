@@ -2476,6 +2476,23 @@
       "autoSync": true,
       "lastSyncedAt": "2026-08-22T04:32:28.422Z",
       "source": "Account Aggregator (RBI-AA)"
+    },
+    {
+      "_id": "id_1787373188262_1dldnp1fb",
+      "createdAt": "2026-08-22T04:33:08.262Z",
+      "updatedAt": "2026-08-22T04:33:08.262Z",
+      "uid": "google_101364119366976488124",
+      "bankName": "HDFC Bank",
+      "bankCode": "HDFC",
+      "accountType": "Savings Account",
+      "accountNumberMasked": "•••• •••• 3880",
+      "ifscCode": "HDFC0000123",
+      "savingsBalance": 173141,
+      "holderName": "Account Holder",
+      "isPrimary": true,
+      "autoSync": true,
+      "lastSyncedAt": "2026-08-22T04:33:08.262Z",
+      "source": "Account Aggregator (RBI-AA)"
     }
   ]
 }
