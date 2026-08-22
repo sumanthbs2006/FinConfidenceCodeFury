@@ -810,6 +810,24 @@ export const CandlestickGuide = () => {
               </div>
             </div>
           </div>
+
+          {/* 4. Important Statistical & Market Risk Disclaimer Note */}
+          <div className="p-5 rounded-2xl bg-amber-950/20 border border-amber-500/30 flex flex-col sm:flex-row items-start gap-4">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+            <div className="space-y-1 text-xs">
+              <h4 className="font-bold text-amber-300 flex items-center gap-2">
+                <span>Important Statistical & Analytical Risk Notice</span>
+              </h4>
+              <p className="text-slate-300 leading-relaxed">
+                Please note that all candlestick patterns, technical indicators, and price action predictions are modeled based on <strong>past statistical and analytical data</strong>. These can <strong>never be 100% accurate</strong> because financial markets are inherently dynamic and driven by shifting human psychology, breaking macroeconomic events, regulatory policies, and unpredictable day-to-day phenomena.
+              </p>
+              <p className="text-slate-400 text-[11px] pt-1">
+                ⚠️ Always practice prudent risk management, maintain diversified asset allocations, and never commit capital you cannot afford to risk.
+              </p>
+            </div>
+          </div>
         </div>
       )}
     </div>
