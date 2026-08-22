@@ -125,6 +125,12 @@ export const MyHoldings = () => {
     }
   };
 
+  const totalInvested = holdings.reduce((sum, h) => sum + (Number(h.investedAmount) || 0), 0);
+  const totalCurrentValue = holdings.reduce((sum, h) => sum + (Number(h.currentValue) || 0), 0);
+  const totalProfitLoss = totalCurrentValue - totalInvested;
+  const totalProfitLossPercent = totalInvested > 0 ? (totalProfitLoss / totalInvested) * 100 : 0;
+  const isProfit = totalProfitLoss >= 0;
+
   return (
     <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
       <TopNav onRefreshData={fetchHoldings} />
@@ -157,6 +163,89 @@ export const MyHoldings = () => {
             <PlusCircle className="w-4 h-4" />
             <span>Add Holdings / Buy More Stocks</span>
           </button>
+        </div>
+
+        {/* Overall Investment Valuation & Profit/Loss Performance Screen */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          {/* Card 1: Total Invested Money */}
+          <div className="glass-panel p-5 sm:p-6 rounded-3xl border border-slate-800 flex flex-col justify-between relative overflow-hidden group hover:border-slate-700 transition-all shadow-lg">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Invested</span>
+              <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                <Wallet className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-3">
+              <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-white tracking-tight">
+                {formatINR(totalInvested)}
+              </h2>
+              <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
+                <span>Principal Capital across {holdings.length} {holdings.length === 1 ? 'asset' : 'assets'}</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Card 2: Current Market Value */}
+          <div className="glass-panel p-5 sm:p-6 rounded-3xl border border-slate-800 flex flex-col justify-between relative overflow-hidden group hover:border-slate-700 transition-all shadow-lg">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Current Market Value</span>
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                <Layers className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-3">
+              <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-white tracking-tight">
+                {formatINR(totalCurrentValue)}
+              </h2>
+              <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping inline-block" />
+                <span>Live Valuation</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Card 3: Overall Total Profit or Loss */}
+          <div className={`glass-panel p-5 sm:p-6 rounded-3xl border flex flex-col justify-between relative overflow-hidden transition-all shadow-lg ${
+            isProfit
+              ? 'border-emerald-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/20'
+              : totalProfitLoss < 0
+              ? 'border-rose-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/20'
+              : 'border-slate-800'
+          }`}>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Overall Profit / Loss</span>
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center border ${
+                isProfit
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                  : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+              }`}>
+                {isProfit ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+              </div>
+            </div>
+            <div className="mt-3">
+              <div className="flex items-baseline gap-2.5">
+                <h2 className={`text-2xl sm:text-3xl font-extrabold font-mono tracking-tight ${
+                  isProfit ? 'text-emerald-400' : totalProfitLoss < 0 ? 'text-rose-400' : 'text-white'
+                }`}>
+                  {isProfit && totalProfitLoss > 0 ? '+' : ''}{formatINR(totalProfitLoss)}
+                </h2>
+                <span className={`inline-flex items-center text-xs font-mono font-bold px-2 py-0.5 rounded-lg ${
+                  isProfit
+                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                }`}>
+                  {isProfit && totalProfitLossPercent > 0 ? '+' : ''}{totalProfitLossPercent.toFixed(2)}%
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-1">
+                {totalInvested > 0
+                  ? isProfit
+                    ? `Generating ${((totalCurrentValue / totalInvested)).toFixed(2)}x total capital returns`
+                    : `Underperforming by ${(Math.abs(totalProfitLossPercent)).toFixed(2)}%`
+                  : 'No active holdings recorded yet'}
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Filter Tabs & Search Bar */}

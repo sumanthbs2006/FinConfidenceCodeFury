@@ -39,6 +39,130 @@
         "shopping": 20000,
         "sip": 75000
       }
+    },
+    {
+      "_id": "id_1787371069572_x9tnz53xl",
+      "createdAt": "2026-08-22T03:57:49.572Z",
+      "updatedAt": "2026-08-22T04:02:35.020Z",
+      "uid": "google_101364119366976488124",
+      "email": "google_101364119366976488124@finconfidence.com",
+      "displayName": "Sumanth BS",
+      "photoURL": "https://lh3.googleusercontent.com/a/ACg8ocKXbVmZ5bgb7iPTV3ktHaqbxJ2QIQmSBZICx7d_hgo_xenGlBw5=s96-c",
+      "googleId": "101364119366976488124",
+      "authProvider": "google",
+      "riskProfile": "Conservative",
+      "riskScore": 13,
+      "riskProfileUpdatedAt": "2026-08-22T04:00:40.636Z",
+      "quizAnswers": [
+        {
+          "questionId": "age",
+          "answerId": "above_50",
+          "text": "50+ years"
+        },
+        {
+          "questionId": "income",
+          "answerId": "fixed_retirement",
+          "text": "Fixed Pension / Retirement Inflow"
+        },
+        {
+          "questionId": "horizon",
+          "answerId": "less_1_yr",
+          "text": "Under 1 Year (Immediate)"
+        },
+        {
+          "questionId": "crash_reaction",
+          "answerId": "panic_sell",
+          "text": "Sell everything immediately to prevent more loss"
+        },
+        {
+          "questionId": "experience",
+          "answerId": "beginner_none",
+          "text": "First-time investor (Zero prior experience)"
+        },
+        {
+          "questionId": "goal",
+          "answerId": "wealth_preservation",
+          "text": "Capital safety & emergency protection"
+        }
+      ],
+      "configuredNetWorth": 10000000,
+      "configuredInvested": 7500000,
+      "monthlyIncome": 100000,
+      "monthlyExpenses": 80000,
+      "monthlySip": 30000,
+      "budgetBreakdown": {
+        "monthlySalary": 100000,
+        "rent": 40000,
+        "groceries": 10000,
+        "dining": 0,
+        "orderIn": 0,
+        "utilities": 0,
+        "transport": 0,
+        "shopping": 0,
+        "sip": 30000
+      }
+    },
+    {
+      "_id": "id_1787371080593_9rfjailfs",
+      "createdAt": "2026-08-22T03:58:00.593Z",
+      "updatedAt": "2026-08-22T03:58:46.137Z",
+      "uid": "google_100604684429170056728",
+      "email": "google_100604684429170056728@finconfidence.com",
+      "displayName": "TonyStark 3000",
+      "photoURL": "https://lh3.googleusercontent.com/a/ACg8ocLuF77h8nmIGecPOaaDl343264l-vleVblpTafQ3NOJiCPmisvi=s96-c",
+      "googleId": "100604684429170056728",
+      "authProvider": "google",
+      "riskProfile": "Balanced",
+      "riskScore": 59,
+      "riskProfileUpdatedAt": "2026-08-22T03:58:14.841Z",
+      "quizAnswers": [
+        {
+          "questionId": "age",
+          "answerId": "under_25",
+          "text": "Under 25 years"
+        },
+        {
+          "questionId": "income",
+          "answerId": "student_starting",
+          "text": "Student / Early Career (Starting Out)"
+        },
+        {
+          "questionId": "horizon",
+          "answerId": "3_7_yrs",
+          "text": "3 – 7 Years (Medium Term)"
+        },
+        {
+          "questionId": "crash_reaction",
+          "answerId": "buy_dip",
+          "text": "Invest more aggressively (Buy the Dip)"
+        },
+        {
+          "questionId": "experience",
+          "answerId": "beginner_none",
+          "text": "First-time investor (Zero prior experience)"
+        },
+        {
+          "questionId": "goal",
+          "answerId": "wealth_preservation",
+          "text": "Capital safety & emergency protection"
+        }
+      ],
+      "configuredNetWorth": 100000,
+      "configuredInvested": 85000,
+      "monthlyIncome": 400000,
+      "monthlyExpenses": 30000,
+      "monthlySip": 0,
+      "budgetBreakdown": {
+        "monthlySalary": 400000,
+        "rent": 30000,
+        "groceries": 0,
+        "dining": 0,
+        "orderIn": 0,
+        "utilities": 0,
+        "transport": 0,
+        "shopping": 0,
+        "sip": 0
+      }
     }
   ],
   "holdings": [
@@ -92,6 +216,58 @@
       "investedAmount": 100000,
       "currentValue": 120000,
       "category": "Automobile",
+      "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787371140412_nc6v40dn8",
+      "createdAt": "2026-08-22T03:59:00.411Z",
+      "updatedAt": "2026-08-22T03:59:00.412Z",
+      "uid": "google_100604684429170056728",
+      "name": "Tata Motors Passenger Vehicles Ltd.",
+      "type": "stock",
+      "units": 45,
+      "investedAmount": 32760,
+      "currentValue": 48834,
+      "category": "Mid Cap",
+      "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787371156140_b1betn0rn",
+      "createdAt": "2026-08-22T03:59:16.140Z",
+      "updatedAt": "2026-08-22T03:59:16.140Z",
+      "uid": "google_100604684429170056728",
+      "name": "Quant Small Cap Fund Direct-Growth",
+      "type": "equity_mf",
+      "units": 10,
+      "investedAmount": 2393,
+      "currentValue": 2659,
+      "category": "Equity • Small Cap",
+      "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787371264457_8qirkopci",
+      "createdAt": "2026-08-22T04:01:04.457Z",
+      "updatedAt": "2026-08-22T04:01:04.457Z",
+      "uid": "google_101364119366976488124",
+      "name": "BSE Sensex Index",
+      "type": "gold",
+      "units": 10,
+      "investedAmount": 732389,
+      "currentValue": 813766,
+      "category": "Index",
+      "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787371271050_lihonwv0d",
+      "createdAt": "2026-08-22T04:01:11.049Z",
+      "updatedAt": "2026-08-22T04:01:11.050Z",
+      "uid": "google_101364119366976488124",
+      "name": "Reliance Industries Ltd",
+      "type": "stock",
+      "units": 10,
+      "investedAmount": 26861,
+      "currentValue": 29845,
+      "category": "Large Cap • Energy & Retail",
       "source": "Manual Entry"
     }
   ],
@@ -1283,8 +1459,431 @@
       "type": "outflow",
       "category": "Investment SIP",
       "date": "2026-08-04T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_ol3ime7c6",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 400000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-02-28T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_f29hjbdat",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "House Rent & Maintenance",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-02-28T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_071zgse7p",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 400000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-03-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_syqucaxbe",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "House Rent & Maintenance",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-03-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_rrhd6gpf2",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 400000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-04-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_2i5s7kf87",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "House Rent & Maintenance",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-04-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_h2cpjwyon",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 400000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-05-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_w5hyux2ub",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "House Rent & Maintenance",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-05-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_7ct9m7x04",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 400000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-06-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_tyy8xs35w",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "House Rent & Maintenance",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-06-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_deazqxf1a",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 400000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-07-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371126140_1mwkejjd6",
+      "createdAt": "2026-08-22T03:58:46.140Z",
+      "updatedAt": "2026-08-22T03:58:46.140Z",
+      "uid": "google_100604684429170056728",
+      "description": "House Rent & Maintenance",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-07-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355023_qw2s1vn2w",
+      "createdAt": "2026-08-22T04:02:35.023Z",
+      "updatedAt": "2026-08-22T04:02:35.023Z",
+      "uid": "google_101364119366976488124",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-02-28T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355023_0frrsqz72",
+      "createdAt": "2026-08-22T04:02:35.023Z",
+      "updatedAt": "2026-08-22T04:02:35.023Z",
+      "uid": "google_101364119366976488124",
+      "description": "House Rent & Maintenance",
+      "amount": -40000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-02-28T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355023_h13yy2q5e",
+      "createdAt": "2026-08-22T04:02:35.023Z",
+      "updatedAt": "2026-08-22T04:02:35.023Z",
+      "uid": "google_101364119366976488124",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -10000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-03-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355023_7rj9e14aj",
+      "createdAt": "2026-08-22T04:02:35.023Z",
+      "updatedAt": "2026-08-22T04:02:35.023Z",
+      "uid": "google_101364119366976488124",
+      "description": "Mutual Fund SIP & Long Term Wealth",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Investment SIP",
+      "date": "2026-03-04T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355023_nw8j7pb8v",
+      "createdAt": "2026-08-22T04:02:35.023Z",
+      "updatedAt": "2026-08-22T04:02:35.023Z",
+      "uid": "google_101364119366976488124",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-03-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355023_i0yv8mxda",
+      "createdAt": "2026-08-22T04:02:35.023Z",
+      "updatedAt": "2026-08-22T04:02:35.023Z",
+      "uid": "google_101364119366976488124",
+      "description": "House Rent & Maintenance",
+      "amount": -40000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-03-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355023_46t1vnxcz",
+      "createdAt": "2026-08-22T04:02:35.023Z",
+      "updatedAt": "2026-08-22T04:02:35.023Z",
+      "uid": "google_101364119366976488124",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -10000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-04-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355023_ydu9vb387",
+      "createdAt": "2026-08-22T04:02:35.023Z",
+      "updatedAt": "2026-08-22T04:02:35.023Z",
+      "uid": "google_101364119366976488124",
+      "description": "Mutual Fund SIP & Long Term Wealth",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Investment SIP",
+      "date": "2026-04-04T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355023_gnr6eijqm",
+      "createdAt": "2026-08-22T04:02:35.023Z",
+      "updatedAt": "2026-08-22T04:02:35.023Z",
+      "uid": "google_101364119366976488124",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-04-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355023_gsnyuk9ki",
+      "createdAt": "2026-08-22T04:02:35.023Z",
+      "updatedAt": "2026-08-22T04:02:35.023Z",
+      "uid": "google_101364119366976488124",
+      "description": "House Rent & Maintenance",
+      "amount": -40000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-04-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_dcliz8b0i",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -10000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-05-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_w6531qorp",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Mutual Fund SIP & Long Term Wealth",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Investment SIP",
+      "date": "2026-05-04T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_pvsxug9mg",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-05-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_zw0li72np",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "House Rent & Maintenance",
+      "amount": -40000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-05-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_hnik73ckd",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -10000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-06-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_wduy1rgh9",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Mutual Fund SIP & Long Term Wealth",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Investment SIP",
+      "date": "2026-06-04T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_k8khzicn1",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-06-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_dj1j4qahq",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "House Rent & Maintenance",
+      "amount": -40000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-06-30T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_op5iy8wk9",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -10000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-07-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_pvrg9zalf",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Mutual Fund SIP & Long Term Wealth",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Investment SIP",
+      "date": "2026-07-04T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_44b7lkzaa",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Monthly Salary / Professional Income",
+      "amount": 100000,
+      "type": "inflow",
+      "category": "Income",
+      "date": "2026-07-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_m0feyk2ut",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "House Rent & Maintenance",
+      "amount": -40000,
+      "type": "outflow",
+      "category": "Rent",
+      "date": "2026-07-31T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_06r96e0rq",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Supermarket Groceries & Essentials",
+      "amount": -10000,
+      "type": "outflow",
+      "category": "Groceries",
+      "date": "2026-08-03T18:30:00.000Z"
+    },
+    {
+      "_id": "id_1787371355024_xrxx29tra",
+      "createdAt": "2026-08-22T04:02:35.024Z",
+      "updatedAt": "2026-08-22T04:02:35.024Z",
+      "uid": "google_101364119366976488124",
+      "description": "Mutual Fund SIP & Long Term Wealth",
+      "amount": -30000,
+      "type": "outflow",
+      "category": "Investment SIP",
+      "date": "2026-08-04T18:30:00.000Z"
     }
   ],
-  "goals": [],
+  "goals": [
+    {
+      "_id": "id_1787371192652_zrgsiisfg",
+      "createdAt": "2026-08-22T03:59:52.652Z",
+      "updatedAt": "2026-08-22T03:59:52.652Z",
+      "uid": "google_100604684429170056728",
+      "name": "child",
+      "category": "Education",
+      "targetAmount": 1000000,
+      "targetDate": "2029-08-22T00:00:00.000Z",
+      "currentAllocated": 500000,
+      "assumedAnnualReturn": 0.1,
+      "requiredMonthlySip": 7736
+    },
+    {
+      "_id": "id_1787371308027_uyrod5jly",
+      "createdAt": "2026-08-22T04:01:48.027Z",
+      "updatedAt": "2026-08-22T04:01:48.027Z",
+      "uid": "google_101364119366976488124",
+      "name": "home",
+      "category": "Home",
+      "targetAmount": 1000000,
+      "targetDate": "2036-08-22T00:00:00.000Z",
+      "currentAllocated": 598000,
+      "assumedAnnualReturn": 0.07,
+      "requiredMonthlySip": 0
+    }
+  ],
   "insights": []
 }
