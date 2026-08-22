@@ -125,6 +125,47 @@ export const MyHoldings = () => {
     }
   };
 
+  const handleMarketTick = useCallback((liveQuotes) => {
+    if (!liveQuotes || !Array.isArray(liveQuotes) || liveQuotes.length === 0) return;
+
+    setHoldings((prevHoldings) => {
+      if (!prevHoldings || prevHoldings.length === 0) return prevHoldings;
+
+      return prevHoldings.map((h) => {
+        const nameLower = (h.name || '').toLowerCase();
+        const tickerLower = (h.ticker || '').toLowerCase();
+
+        // Match quote from live ticker
+        const matched = liveQuotes.find((q) => {
+          const s = q.symbol.toLowerCase();
+          const qn = (q.name || '').toLowerCase();
+          return nameLower.includes(s) || s.includes(nameLower) || tickerLower.includes(s) || nameLower.includes(qn);
+        });
+
+        let multiplier = 1;
+        let direction = null;
+
+        if (matched && matched.lastTickDirection) {
+          direction = matched.lastTickDirection;
+          const delta = (matched.lastTickDirection === 'up' ? 1 : -1) * (0.0004 + Math.random() * 0.0008);
+          multiplier = 1 + delta;
+        } else if (h.type === 'stock' || h.type === 'equity_mf' || h.type === 'gold') {
+          const randDelta = (Math.random() * 2 - 1) * 0.0006;
+          multiplier = 1 + randDelta;
+          direction = randDelta >= 0 ? 'up' : 'down';
+        }
+
+        const newCurrentVal = Math.round(Number(h.currentValue) * multiplier * 100) / 100;
+
+        return {
+          ...h,
+          currentValue: newCurrentVal,
+          lastTickDirection: direction,
+        };
+      });
+    });
+  }, []);
+
   const totalInvested = holdings.reduce((sum, h) => sum + (Number(h.investedAmount) || 0), 0);
   const totalCurrentValue = holdings.reduce((sum, h) => sum + (Number(h.currentValue) || 0), 0);
   const totalProfitLoss = totalCurrentValue - totalInvested;
@@ -135,7 +176,7 @@ export const MyHoldings = () => {
     <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
       <TopNav onRefreshData={fetchHoldings} />
 
-      <LiveMarketTicker onMarketTick={fetchHoldings} />
+      <LiveMarketTicker onMarketTick={handleMarketTick} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Page Header Bar */}

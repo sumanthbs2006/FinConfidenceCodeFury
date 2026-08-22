@@ -83,13 +83,17 @@ export const LiveMarketTicker = ({ onMarketTick }) => {
           };
         });
 
+        if (onMarketTick) {
+          onMarketTick(updated);
+        }
+
         setLastUpdated(new Date());
         return updated;
       });
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [isLiveActive]);
+  }, [isLiveActive, onMarketTick]);
 
   const handleManualRevalue = async () => {
     try {

@@ -269,6 +269,19 @@
       "currentValue": 29845,
       "category": "Large Cap • Energy & Retail",
       "source": "Manual Entry"
+    },
+    {
+      "_id": "id_1787371512718_tcrfab99q",
+      "createdAt": "2026-08-22T04:05:12.718Z",
+      "updatedAt": "2026-08-22T04:05:12.718Z",
+      "uid": "google_101364119366976488124",
+      "name": "NSE Nifty 50 Index",
+      "type": "gold",
+      "units": 10,
+      "investedAmount": 223708,
+      "currentValue": 248565,
+      "category": "Index",
+      "source": "Manual Entry"
     }
   ],
   "transactions": [

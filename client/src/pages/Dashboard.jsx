@@ -116,6 +116,49 @@ export const Dashboard = () => {
     }
   };
 
+  const handleDashboardMarketTick = useCallback((liveQuotes) => {
+    if (!liveQuotes || !Array.isArray(liveQuotes) || liveQuotes.length === 0) return;
+
+    setHoldings((prev) => {
+      if (!prev || prev.length === 0) return prev;
+      return prev.map((h) => {
+        const nameLower = (h.name || '').toLowerCase();
+        const matched = liveQuotes.find((q) => {
+          const s = q.symbol.toLowerCase();
+          return nameLower.includes(s) || s.includes(nameLower);
+        });
+
+        let multiplier = 1;
+        if (matched && matched.lastTickDirection) {
+          const delta = (matched.lastTickDirection === 'up' ? 1 : -1) * (0.0004 + Math.random() * 0.0008);
+          multiplier = 1 + delta;
+        } else if (h.type === 'stock' || h.type === 'equity_mf' || h.type === 'gold') {
+          multiplier = 1 + (Math.random() * 2 - 1) * 0.0006;
+        }
+
+        return {
+          ...h,
+          currentValue: Math.round(Number(h.currentValue) * multiplier * 100) / 100,
+        };
+      });
+    });
+
+    setSummary((prevSummary) => {
+      if (!prevSummary || !prevSummary.hasData) return prevSummary;
+      const tickDelta = (Math.random() * 2 - 1) * 0.0005;
+      const newNetWorth = Math.round(prevSummary.totalNetWorth * (1 + tickDelta) * 100) / 100;
+      const newGainLoss = Math.round((newNetWorth - prevSummary.totalInvested) * 100) / 100;
+      const newGainLossPercent = prevSummary.totalInvested > 0 ? (newGainLoss / prevSummary.totalInvested) * 100 : 0;
+
+      return {
+        ...prevSummary,
+        totalNetWorth: newNetWorth,
+        totalGainLoss: newGainLoss,
+        totalGainLossPercent: newGainLossPercent,
+      };
+    });
+  }, []);
+
   const currentRiskProfile = mongoUser?.riskProfile || riskData?.userProfile || 'Balanced';
   const profileTheme = getProfileTheme(currentRiskProfile);
   const isGain = (summary?.totalGainLoss || 0) >= 0;
@@ -126,7 +169,7 @@ export const Dashboard = () => {
       <TopNav onRefreshData={fetchPortfolioData} />
 
       {/* Live Financial Market Quotes Ticker */}
-      <LiveMarketTicker onMarketTick={fetchPortfolioData} />
+      <LiveMarketTicker onMarketTick={handleDashboardMarketTick} />
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
