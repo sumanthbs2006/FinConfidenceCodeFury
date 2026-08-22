@@ -62,6 +62,30 @@ const userSchema = new mongoose.Schema(
       type: [quizAnswerSchema],
       default: [],
     },
+    configuredNetWorth: {
+      type: Number,
+      default: 0,
+    },
+    configuredInvested: {
+      type: Number,
+      default: 0,
+    },
+    monthlyIncome: {
+      type: Number,
+      default: 0,
+    },
+    monthlyExpenses: {
+      type: Number,
+      default: 0,
+    },
+    monthlySip: {
+      type: Number,
+      default: 0,
+    },
+    budgetBreakdown: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
     createdAt: {
       type: Date,
       default: Date.now,
@@ -69,6 +93,7 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    strict: false,
   }
 );
 

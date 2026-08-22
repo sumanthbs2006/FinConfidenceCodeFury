@@ -22,10 +22,32 @@ router.get('/summary', verifyAuth, async (req, res, next) => {
     ]);
 
     if (!transactions || transactions.length === 0) {
+      const hasBudget = Boolean(user?.budgetBreakdown && Object.keys(user.budgetBreakdown).length > 0);
       return res.status(200).json({
         success: true,
-        hasData: false,
-        message: 'No transaction data found. Upload a CSV or load sample data to analyze spending.',
+        hasData: hasBudget,
+        data: {
+          budgetBreakdown: user?.budgetBreakdown || null,
+          totalOutflow: user?.monthlyExpenses || 0,
+          totalInflow: user?.monthlyIncome || 0,
+          avgMonthlyInflow: user?.monthlyIncome || 0,
+          avgMonthlyOutflow: user?.monthlyExpenses || 0,
+          avgMonthlySurplus: (user?.monthlyIncome || 0) - (user?.monthlyExpenses || 0),
+          monthsCount: 0,
+          categoryBreakdown: [],
+          monthlyTrends: [],
+          topSpendCategory: null,
+          goalDiagnostic: {
+            totalActiveGoals: goals.length,
+            totalCommittedGoalSip: goals.reduce((sum, g) => sum + (g.requiredMonthlySip || 0), 0),
+            surplusAfterSips: (user?.monthlyIncome || 0) - (user?.monthlyExpenses || 0) - goals.reduce((sum, g) => sum + (g.requiredMonthlySip || 0), 0),
+            sipConflict: false,
+            conflictStatus: 'healthy',
+            conflictSeverity: 'info',
+            calloutMessage: 'Enter your monthly salary and categorized expenses above to analyze your cash flow.',
+            calloutRecommendation: '',
+          },
+        },
       });
     }
 
@@ -120,27 +142,24 @@ router.get('/summary', verifyAuth, async (req, res, next) => {
     } else if (surplusAfterSips < 0) {
       sipConflict = true;
       conflictStatus = 'deficit';
-      conflictSeverity = 'alert';
-      const deficit = Math.abs(surplusAfterSips);
-      calloutMessage = `Spend Alert: Your current monthly outflow (₹${avgMonthlyOutflow.toLocaleString('en-IN')}) leaves only ₹${avgMonthlySurplus.toLocaleString('en-IN')} surplus, creating a ₹${deficit.toLocaleString('en-IN')}/mo shortfall against your ₹${totalCommittedGoalSip.toLocaleString('en-IN')} active goal commitments.`;
-      calloutRecommendation = `Discretionary spending in Dining (₹${Math.round((categoryTotals['Dining']?.totalAmount || 0) / monthsCount).toLocaleString('en-IN')}/mo) and Shopping/Entertainment can be trimmed to bridge this deficit and keep your goals on track.`;
-    } else if (surplusAfterSips < totalCommittedGoalSip * 0.4) {
-      sipConflict = true;
+      conflictSeverity = 'critical';
+      calloutMessage = `Warning: Committed Goal SIPs (₹${totalCommittedGoalSip.toLocaleString('en-IN')}) exceed your monthly surplus (₹${avgMonthlySurplus.toLocaleString('en-IN')}) by ₹${Math.abs(surplusAfterSips).toLocaleString('en-IN')}/month.`;
+      calloutRecommendation = 'Consider extending goal target dates or reducing discretionary expenses in top spending categories.';
+    } else if (surplusAfterSips < 5000) {
       conflictStatus = 'tight';
       conflictSeverity = 'warning';
-      calloutMessage = `Tight Cash Flow: Your monthly surplus of ₹${avgMonthlySurplus.toLocaleString('en-IN')} covers your ₹${totalCommittedGoalSip.toLocaleString('en-IN')} goal SIPs, but leaves an emergency buffer of only ₹${surplusAfterSips.toLocaleString('en-IN')}.`;
-      calloutRecommendation = `Avoid taking on new recurring liabilities or impulse expenditures until your emergency buffer expands.`;
+      calloutMessage = `Your committed Goal SIPs leave a tight cash cushion of ~₹${surplusAfterSips.toLocaleString('en-IN')}/month.`;
+      calloutRecommendation = 'Build an emergency buffer before adding higher monthly SIP commitments.';
     } else {
-      conflictStatus = 'healthy';
-      conflictSeverity = 'success';
-      calloutMessage = `Cash Flow Healthy: Your average monthly surplus of ₹${avgMonthlySurplus.toLocaleString('en-IN')} comfortably covers your ₹${totalCommittedGoalSip.toLocaleString('en-IN')} required goal SIPs with ₹${surplusAfterSips.toLocaleString('en-IN')} extra buffer remaining every month.`;
-      calloutRecommendation = `You have healthy cash flow velocity. You can safely step up your SIP contributions by 5–10% to achieve your goals ahead of schedule.`;
+      calloutMessage = `Healthy cash flow: Committed Goal SIPs (₹${totalCommittedGoalSip.toLocaleString('en-IN')}/mo) leave ~₹${surplusAfterSips.toLocaleString('en-IN')}/mo uncommitted surplus.`;
+      calloutRecommendation = 'Your cash flow comfortably supports all active investment goals.';
     }
 
     return res.status(200).json({
       success: true,
       hasData: true,
       data: {
+        budgetBreakdown: user?.budgetBreakdown || null,
         totalOutflow,
         totalInflow,
         avgMonthlyInflow,
@@ -272,7 +291,7 @@ router.post('/budget/set', verifyAuth, async (req, res, next) => {
           },
         },
       },
-      { new: true }
+      { new: true, upsert: true }
     );
 
     // Populate 6 months of historical transactions based on this precise categorized breakdown

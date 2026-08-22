@@ -113,6 +113,22 @@ export const SpendAnalysis = () => {
 
       if (summaryRes?.data) {
         setSummary(summaryRes.data);
+
+        // Restore previously saved budget inputs from user's database profile
+        if (summaryRes.data.budgetBreakdown) {
+          const b = summaryRes.data.budgetBreakdown;
+          if (b.monthlySalary !== undefined || b.salary !== undefined) {
+            setSalary(b.monthlySalary ?? b.salary ?? '');
+          }
+          if (b.rent !== undefined) setRent(b.rent ?? '');
+          if (b.groceries !== undefined) setGroceries(b.groceries ?? '');
+          if (b.dining !== undefined) setDining(b.dining ?? '');
+          if (b.orderIn !== undefined) setOrderIn(b.orderIn ?? '');
+          if (b.utilities !== undefined) setUtilities(b.utilities ?? '');
+          if (b.transport !== undefined) setTransport(b.transport ?? '');
+          if (b.shopping !== undefined) setShopping(b.shopping ?? '');
+          if (b.sip !== undefined) setSip(b.sip ?? '');
+        }
       }
       if (txRes?.transactions) {
         setTransactions(txRes.transactions);
@@ -238,23 +254,54 @@ export const SpendAnalysis = () => {
     ? expenseItems.find((i) => i.amount > 0)
     : { category: 'None Entered Yet', amount: 0, percentage: 0 };
 
+  // Local storage quick restore on user change
+  useEffect(() => {
+    if (user?.uid) {
+      try {
+        const cached = localStorage.getItem(`finconfidence_budget_${user.uid}`);
+        if (cached) {
+          const b = JSON.parse(cached);
+          if (b) {
+            if (b.monthlySalary !== undefined) setSalary(b.monthlySalary);
+            if (b.rent !== undefined) setRent(b.rent);
+            if (b.groceries !== undefined) setGroceries(b.groceries);
+            if (b.dining !== undefined) setDining(b.dining);
+            if (b.orderIn !== undefined) setOrderIn(b.orderIn);
+            if (b.utilities !== undefined) setUtilities(b.utilities);
+            if (b.transport !== undefined) setTransport(b.transport);
+            if (b.shopping !== undefined) setShopping(b.shopping);
+            if (b.sip !== undefined) setSip(b.sip);
+          }
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+  }, [user?.uid]);
+
   const handleSaveBudget = async (e) => {
     e.preventDefault();
     setSavingBudget(true);
     setBudgetSuccessMessage('');
 
+    const budgetPayload = {
+      monthlySalary: totalSalary,
+      rent: parseFloat(rent) || 0,
+      groceries: parseFloat(groceries) || 0,
+      dining: parseFloat(dining) || 0,
+      orderIn: parseFloat(orderIn) || 0,
+      utilities: parseFloat(utilities) || 0,
+      transport: parseFloat(transport) || 0,
+      shopping: parseFloat(shopping) || 0,
+      sip: parseFloat(sip) || 0,
+    };
+
+    if (user?.uid) {
+      localStorage.setItem(`finconfidence_budget_${user.uid}`, JSON.stringify(budgetPayload));
+    }
+
     try {
-      const res = await apiClient.post('/spend/budget/set', {
-        monthlySalary: totalSalary,
-        rent: parseFloat(rent) || 0,
-        groceries: parseFloat(groceries) || 0,
-        dining: parseFloat(dining) || 0,
-        orderIn: parseFloat(orderIn) || 0,
-        utilities: parseFloat(utilities) || 0,
-        transport: parseFloat(transport) || 0,
-        shopping: parseFloat(shopping) || 0,
-        sip: parseFloat(sip) || 0,
-      });
+      const res = await apiClient.post('/spend/budget/set', budgetPayload);
 
       if (res?.success) {
         setBudgetSuccessMessage('Monthly cash flow & categorized spend calculated and saved!');
