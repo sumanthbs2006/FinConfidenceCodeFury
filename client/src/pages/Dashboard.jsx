@@ -315,8 +315,8 @@ export const Dashboard = () => {
           </div>
         </div>
 
-        {/* Empty State when no holdings exist */}
-        {!loading && (!summary?.hasData || holdings.length === 0) && (
+        {/* Empty State when account has zero net worth and zero holdings */}
+        {!loading && !summary?.hasData && (!summary?.totalNetWorth || summary.totalNetWorth === 0) && holdings.length === 0 && (
           <div className="glass-panel p-8 sm:p-12 rounded-3xl border border-slate-800 text-center mb-8 relative overflow-hidden">
             <div className="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto mb-4">
               <PieIcon className="w-8 h-8" />

@@ -135,7 +135,7 @@ router.get('/summary', verifyAuth, async (req, res, next) => {
         allocationByType,
         allocationByCategory,
         monthlyCashFlow: cashFlowArray,
-        hasData: holdings.length > 0,
+        hasData: holdings.length > 0 || totalNetWorth > 0,
       },
     });
   } catch (error) {
