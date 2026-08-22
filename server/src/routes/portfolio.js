@@ -537,7 +537,7 @@ const setNetWorthSchema = z.object({
     .optional(),
 });
 
-router.post('/networth/set', verifyAuth, async (req, res, next) => {
+router.post(['/networth/set', '/net-worth/set'], verifyAuth, async (req, res, next) => {
   try {
     const { uid } = req.user;
     const parseResult = setNetWorthSchema.safeParse(req.body);

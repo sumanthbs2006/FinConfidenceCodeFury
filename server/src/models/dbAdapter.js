@@ -11,10 +11,15 @@ const isConnected = () => mongoose.connection.readyState === 1;
 export const DBUser = {
   find: (filter = {}) => (isConnected() ? User.find(filter) : memoryStore.users.find(filter)),
   findOne: (filter = {}) => (isConnected() ? User.findOne(filter) : memoryStore.users.findOne(filter)),
+  findById: (id) => (isConnected() ? User.findById(id) : memoryStore.users.findById(id)),
   findOneAndUpdate: (filter, update, options = {}) =>
     isConnected()
       ? User.findOneAndUpdate(filter, update, options)
       : memoryStore.users.findOneAndUpdate(filter, update, options),
+  findByIdAndUpdate: (id, update, options = {}) =>
+    isConnected()
+      ? User.findByIdAndUpdate(id, update, options)
+      : memoryStore.users.findByIdAndUpdate(id, update, options),
   create: (doc) => (isConnected() ? User.create(doc) : memoryStore.users.create(doc)),
   deleteMany: (filter = {}) => (isConnected() ? User.deleteMany(filter) : memoryStore.users.deleteMany(filter)),
 };
@@ -22,13 +27,30 @@ export const DBUser = {
 export const DBHolding = {
   find: (filter = {}) => (isConnected() ? Holding.find(filter) : memoryStore.holdings.find(filter)),
   findOne: (filter = {}) => (isConnected() ? Holding.findOne(filter) : memoryStore.holdings.findOne(filter)),
+  findById: (id) => (isConnected() ? Holding.findById(id) : memoryStore.holdings.findById(id)),
   create: (doc) => (isConnected() ? Holding.create(doc) : memoryStore.holdings.create(doc)),
   insertMany: (docs = []) => (isConnected() ? Holding.insertMany(docs) : memoryStore.holdings.insertMany(docs)),
+  findOneAndUpdate: (filter, update, options = {}) =>
+    isConnected()
+      ? Holding.findOneAndUpdate(filter, update, options)
+      : memoryStore.holdings.findOneAndUpdate(filter, update, options),
+  findByIdAndUpdate: (id, update, options = {}) =>
+    isConnected()
+      ? Holding.findByIdAndUpdate(id, update, options)
+      : memoryStore.holdings.findByIdAndUpdate(id, update, options),
+  findOneAndDelete: (filter = {}) =>
+    isConnected()
+      ? Holding.findOneAndDelete(filter)
+      : memoryStore.holdings.findOneAndDelete(filter),
+  findByIdAndDelete: (id) =>
+    isConnected() ? Holding.findByIdAndDelete(id) : memoryStore.holdings.findByIdAndDelete(id),
   deleteMany: (filter = {}) => (isConnected() ? Holding.deleteMany(filter) : memoryStore.holdings.deleteMany(filter)),
 };
 
 export const DBTransaction = {
   find: (filter = {}) => (isConnected() ? Transaction.find(filter) : memoryStore.transactions.find(filter)),
+  findOne: (filter = {}) => (isConnected() ? Transaction.findOne(filter) : memoryStore.transactions.findOne(filter)),
+  create: (doc) => (isConnected() ? Transaction.create(doc) : memoryStore.transactions.create(doc)),
   insertMany: (docs = []) => (isConnected() ? Transaction.insertMany(docs) : memoryStore.transactions.insertMany(docs)),
   deleteMany: (filter = {}) => (isConnected() ? Transaction.deleteMany(filter) : memoryStore.transactions.deleteMany(filter)),
 };
@@ -36,11 +58,7 @@ export const DBTransaction = {
 export const DBGoal = {
   find: (filter = {}) => (isConnected() ? Goal.find(filter) : memoryStore.goals.find(filter)),
   findOne: (filter = {}) => (isConnected() ? Goal.findOne(filter) : memoryStore.goals.findOne(filter)),
-  findById: async (id) => {
-    if (isConnected()) return await Goal.findById(id);
-    const list = await memoryStore.goals.find().exec();
-    return list.find((g) => g._id === id || g.id === id) || null;
-  },
+  findById: (id) => (isConnected() ? Goal.findById(id) : memoryStore.goals.findById(id)),
   create: (doc) => (isConnected() ? Goal.create(doc) : memoryStore.goals.create(doc)),
   findOneAndUpdate: (filter, update, options = {}) =>
     isConnected()
@@ -60,6 +78,7 @@ export const DBGoal = {
 };
 
 export const DBInsight = {
+  find: (filter = {}) => (isConnected() ? Insight.find(filter) : memoryStore.insights.find(filter)),
   findOne: (filter = {}) =>
     isConnected()
       ? Insight.findOne(filter).sort({ generatedAt: -1 })
