@@ -234,8 +234,8 @@ export const Dashboard = () => {
           </div>
         </div>
 
-        {/* 4 Summary Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {/* 3 Summary Metric Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           {/* Card 1: Total Net Worth (with direct edit / set entry) */}
           <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between group">
             <div className="flex items-center justify-between text-slate-400 mb-2">
@@ -265,51 +265,13 @@ export const Dashboard = () => {
                 </button>
               </div>
               <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1 font-mono">
-                <span>Invested:</span>
-                <span className="text-slate-300 font-semibold">{formatINR(summary?.totalInvested || 0)}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping inline-block" />
+                <span>Primary Capital Base</span>
               </p>
             </div>
           </div>
 
-          {/* Card 2: Total Returns (P&L) */}
-          <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-medium uppercase tracking-wider">Total Gain / P&L</span>
-              <div
-                className={`w-8 h-8 rounded-xl flex items-center justify-center border ${
-                  isGain
-                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                    : 'bg-rose-500/10 border-rose-500/20 text-rose-400'
-                }`}
-              >
-                {isGain ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-              </div>
-            </div>
-            <div>
-              <div className="flex items-baseline gap-2">
-                <p
-                  className={`text-2xl sm:text-3xl font-extrabold font-mono tracking-tight ${
-                    isGain ? 'text-emerald-400' : 'text-rose-400'
-                  }`}
-                >
-                  {isGain ? '+' : ''}
-                  {formatINR(summary?.totalGainLoss || 0)}
-                </p>
-              </div>
-              <span
-                className={`inline-flex items-center gap-1 text-[11px] font-bold mt-1 px-2 py-0.5 rounded ${
-                  isGain
-                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                    : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                }`}
-              >
-                {isGain ? '+' : ''}
-                {(summary?.totalGainLossPercent || 0).toFixed(2)}% Overall Returns
-              </span>
-            </div>
-          </div>
-
-          {/* Card 3: Asset Diversity */}
+          {/* Card 2: Asset Diversity */}
           <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
             <div className="flex items-center justify-between text-slate-400 mb-2">
               <span className="text-xs font-medium uppercase tracking-wider">Asset Diversity</span>
@@ -328,7 +290,7 @@ export const Dashboard = () => {
             </div>
           </div>
 
-          {/* Card 4: Stated Risk Profile */}
+          {/* Card 3: Stated Risk Profile */}
           <div
             onClick={() => navigate('/risk-result')}
             className="glass-panel glass-panel-hover p-5 rounded-2xl border border-slate-800 flex flex-col justify-between cursor-pointer group"

@@ -245,7 +245,7 @@ export const MyHoldings = () => {
             </div>
           </div>
 
-          {/* Card 3: Overall Total Profit or Loss */}
+          {/* Card 3: P&L (Profit & Loss) */}
           <div className={`glass-panel p-5 sm:p-6 rounded-3xl border flex flex-col justify-between relative overflow-hidden transition-all shadow-lg ${
             isProfit
               ? 'border-emerald-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/20'
@@ -254,7 +254,7 @@ export const MyHoldings = () => {
               : 'border-slate-800'
           }`}>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Overall Profit / Loss</span>
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Overall P&L</span>
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center border ${
                 isProfit
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
