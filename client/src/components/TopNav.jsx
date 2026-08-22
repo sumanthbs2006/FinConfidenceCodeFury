@@ -18,6 +18,7 @@ import {
   CreditCard,
   Layers,
   Link2,
+  CandlestickChart,
 } from 'lucide-react';
 
 export const TopNav = ({ onRefreshData }) => {
@@ -48,6 +49,7 @@ export const TopNav = ({ onRefreshData }) => {
   const navLinks = [
     { label: 'Wealth Office', path: '/dashboard', icon: LayoutDashboard },
     { label: 'My Holdings', path: '/holdings', icon: Layers },
+    { label: 'Market & Charts', path: '/market', icon: CandlestickChart },
     { label: 'Goals & SIPs', path: '/goals', icon: Target },
     {
       label: 'Link Demat',

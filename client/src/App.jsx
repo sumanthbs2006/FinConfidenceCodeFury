@@ -14,6 +14,7 @@ import { Dashboard } from './pages/Dashboard';
 import { MyHoldings } from './pages/MyHoldings';
 import { Goals } from './pages/Goals';
 import { SpendAnalysis } from './pages/SpendAnalysis';
+import { MarketExplorer } from './pages/MarketExplorer';
 import { Onboarding } from './pages/Onboarding';
 import { RiskResult } from './pages/RiskResult';
 import { Settings } from './pages/Settings';
@@ -127,6 +128,16 @@ function App() {
               element={
                 <ProtectedRoute requireProfile={true}>
                   <Goals />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Protected Market & Candlestick Explorer Page */}
+            <Route
+              path="/market"
+              element={
+                <ProtectedRoute requireProfile={true}>
+                  <MarketExplorer />
                 </ProtectedRoute>
               }
             />
