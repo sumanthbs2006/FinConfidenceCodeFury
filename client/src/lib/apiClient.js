@@ -65,13 +65,19 @@ class ApiClient {
       delete headers['Content-Type'];
     }
 
+    const controller = new AbortController();
+    const timeoutMs = options.timeoutMs || 7000;
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
     const config = {
       ...options,
       headers,
+      signal: controller.signal,
     };
 
     try {
       const response = await fetch(url, config);
+      clearTimeout(timeoutId);
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
@@ -85,10 +91,15 @@ class ApiClient {
 
       return data;
     } catch (error) {
+      clearTimeout(timeoutId);
+      if (error.name === 'AbortError') {
+        console.warn(`[ApiClient] Request timed out for ${url}`);
+        throw new Error('Backend server took too long to respond. Connecting in offline demo mode.');
+      }
       if (error.name === 'TypeError' && error.message.includes('fetch')) {
         console.error(`[ApiClient] Network error connecting to ${url}:`, error);
         throw new Error(
-          `Unable to connect to the backend server (${this.baseUrl}). Please check your internet connection or verify the server status.`
+          `Unable to connect to backend server (${this.baseUrl}).`
         );
       }
       throw error;
