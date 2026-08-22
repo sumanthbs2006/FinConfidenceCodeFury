@@ -22,6 +22,10 @@ export const DBUser = {
 export const DBHolding = {
   find: (filter = {}) => (isConnected() ? Holding.find(filter) : memoryStore.holdings.find(filter)),
   findOne: (filter = {}) => (isConnected() ? Holding.findOne(filter) : memoryStore.holdings.findOne(filter)),
+  findOneAndUpdate: (filter, update, options = {}) =>
+    isConnected()
+      ? Holding.findOneAndUpdate(filter, update, options)
+      : memoryStore.holdings.findOneAndUpdate(filter, update, options),
   create: (doc) => (isConnected() ? Holding.create(doc) : memoryStore.holdings.create(doc)),
   insertMany: (docs = []) => (isConnected() ? Holding.insertMany(docs) : memoryStore.holdings.insertMany(docs)),
   deleteMany: (filter = {}) => (isConnected() ? Holding.deleteMany(filter) : memoryStore.holdings.deleteMany(filter)),

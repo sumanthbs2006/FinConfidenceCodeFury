@@ -1,7 +1,7 @@
 # FinConfidence 🚀
 > **WealthTech & Investment Solutions** — Bridging the gap between financial literacy and financial confidence.
 
-FinConfidence is a full-stack wealth intelligence platform that turns simulated or uploaded financial data into unified "Wealth Office" dashboards, goal-based trajectories, risk-mismatch alerts, spend diagnostics, and plain-language AI insights powered by Claude.
+FinConfidence is a full-stack wealth intelligence platform that turns simulated or uploaded financial data into unified "Wealth Office" dashboards, goal-based trajectories, risk-mismatch alerts, spend diagnostics, and plain-language AI insights powered by Google Gemini.
 
 ---
 
@@ -11,7 +11,7 @@ FinConfidence is a full-stack wealth intelligence platform that turns simulated 
 - **Backend**: Node.js + Express + Zod + Morgan
 - **Database**: MongoDB + Mongoose
 - **Authentication**: Firebase Authentication (Google OAuth) + Firebase Admin SDK
-- **AI Insights**: Anthropic Claude API (Backend-only)
+- **AI Insights**: Google Gemini API (Backend-only)
 
 ---
 
@@ -36,7 +36,7 @@ finconfidence/
 │       ├── middleware/         # verifyAuth (Bearer token verification), error handlers
 │       ├── models/             # User, Holding, Transaction, Goal, Insight
 │       ├── routes/             # auth, quiz, portfolio, goals, spend, insights
-│       └── services/           # riskScoring, goalMath, claudeClient, etc.
+│       └── services/           # riskScoring, goalMath, geminiClient, etc.
 └── README.md
 ```
 
@@ -81,7 +81,7 @@ PORT=5000
 CLIENT_ORIGIN=http://localhost:5173
 MONGO_URI=mongodb://localhost:27017/finconfidence # Or MongoDB Atlas URI
 FIREBASE_SERVICE_ACCOUNT_PATH=./serviceAccountKey.json
-CLAUDE_API_KEY=your_anthropic_claude_api_key
+GEMINI_API_KEY=your_google_gemini_api_key
 ```
 
 ---
@@ -111,6 +111,6 @@ The client will start on `http://localhost:5173`.
 
 ## 🔐 Security Features
 
-- **Backend-Only Secrets**: Firebase Admin service account keys and Claude API keys are strictly kept on the server and loaded via `dotenv`.
+- **Backend-Only Secrets**: Firebase Admin service account keys and Gemini API keys are strictly kept on the server and loaded via `dotenv`.
 - **Bearer Token Verification**: Every protected backend endpoint validates the Firebase ID token in the `Authorization: Bearer <token>` header with `admin.auth().verifyIdToken()`.
 - **Strict CORS & Input Validation**: Cross-origin requests are limited to the client origin, and all payload schemas are validated via Zod.

@@ -125,7 +125,7 @@ export const InsightsCard = ({ onOpenChat }) => {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base sm:text-lg font-bold text-white">
-                Claude AI Wealth Intelligence
+                Gemini AI Wealth Intelligence
               </h3>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                 Grounded Analysis
@@ -179,7 +179,7 @@ export const InsightsCard = ({ onOpenChat }) => {
             {renderFormattedContent(insight.text)}
 
             <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-              <span>Source: <strong className="text-slate-400">{insight.source === 'claude-api' ? 'Anthropic Claude Sonnet 3.5' : 'Heuristic Wealth Engine'}</strong></span>
+              <span>Source: <strong className="text-slate-400">{insight.source === 'gemini-api' ? 'Google Gemini 1.5 Flash' : 'Heuristic Wealth Engine'}</strong></span>
               <span>Generated: {new Date(insight.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             </div>
           </div>

@@ -50,31 +50,20 @@ export const LiveMarketTicker = ({ onMarketTick }) => {
   useEffect(() => {
     if (!isAutoLive) return;
 
-    const interval = setInterval(() => {
-      setQuotes((prevQuotes) => {
-        const source = (prevQuotes && prevQuotes.length > 0) ? prevQuotes : DEFAULT_INDIAN_MARKET_QUOTES;
-
-        const updated = source.map((q) => {
-          // Micro tick fluctuation (-0.12% to +0.12%)
-          const tickDeltaPercent = (Math.random() * 2 - 1) * 0.0015;
-          const newPrice = Math.round((q.price * (1 + tickDeltaPercent)) * 100) / 100;
-          const newChange = Math.round((q.change + tickDeltaPercent * 25) * 100) / 100;
-
-          return {
-            ...q,
-            price: newPrice,
-            change: newChange,
-            lastTickDirection: tickDeltaPercent >= 0 ? 'up' : 'down',
-          };
-        });
-
-        setLastUpdated(new Date());
-        return updated;
-      });
+    const interval = setInterval(async () => {
+      await fetchQuotes();
+      if (onMarketTick) {
+        try {
+          await apiClient.post('/portfolio/live-revalue', {});
+          await onMarketTick();
+        } catch (e) {
+          console.error('Failed to auto-revalue portfolio:', e);
+        }
+      }
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [isAutoLive]);
+  }, [isAutoLive, onMarketTick]);
 
   const handleManualRevalue = async () => {
     try {

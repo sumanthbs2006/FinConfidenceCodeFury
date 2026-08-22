@@ -620,7 +620,11 @@ router.post('/live-revalue', verifyAuth, async (req, res, next) => {
       if (h.type === 'stock' || h.type === 'equity_mf') {
         const delta = (Math.random() * 2 - 1) * 0.002;
         h.currentValue = Math.max(1, Math.round(h.currentValue * (1 + delta)));
-        await h.save();
+        if (typeof h.save === 'function') {
+          await h.save();
+        } else {
+          await Holding.findOneAndUpdate({ _id: h._id }, { currentValue: h.currentValue });
+        }
       }
     }
 
