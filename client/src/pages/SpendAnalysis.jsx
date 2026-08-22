@@ -832,8 +832,11 @@ export const SpendAnalysis = () => {
           {/* Transactions Table */}
           {filteredTransactions.length === 0 ? (
             <div className="p-12 text-center text-slate-500">
-              <CreditCard className="w-8 h-8 mx-auto mb-2 opacity-30 text-rose-400" />
-              <p className="text-sm font-medium text-slate-400">No transactions match the selected filter</p>
+              <CreditCard className="w-8 h-8 mx-auto mb-2 opacity-30 text-emerald-400" />
+              <p className="text-sm font-bold text-slate-300">₹0 Transactions Recorded</p>
+              <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                No cash flow transactions yet. Enter your monthly salary and categorized expenses in the calculator above and click "Save & Update Spend Ledger".
+              </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
