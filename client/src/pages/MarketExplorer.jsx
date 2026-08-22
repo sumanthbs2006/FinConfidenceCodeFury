@@ -25,6 +25,7 @@ import {
   Filter,
   Eye,
 } from 'lucide-react';
+import { getIndianMarketStatus } from '../utils/marketHours';
 
 const formatINR = (val) => {
   if (val >= 10000000) return `₹${(val / 10000000).toFixed(2)} Cr`;
@@ -36,6 +37,9 @@ export const MarketExplorer = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
+  const [marketStatus, setMarketStatus] = useState(getIndianMarketStatus());
+  const [isSimulatingHours, setIsSimulatingHours] = useState(false);
+
   const [assets, setAssets] = useState([]);
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -46,6 +50,16 @@ export const MarketExplorer = () => {
   const [technicals, setTechnicals] = useState(null);
   const [loadingChart, setLoadingChart] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+  // Periodically check Indian market operating hours
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setMarketStatus(getIndianMarketStatus());
+    }, 10000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const isLiveTradingActive = marketStatus.isOpen || isSimulatingHours;
 
   // Multi-stock compare selection
   const [compareSymbols, setCompareSymbols] = useState([]);
@@ -94,9 +108,9 @@ export const MarketExplorer = () => {
     }
   }, [selectedAsset?.symbol, timeframe, fetchChartHistory]);
 
-  // Live 2-second price tick: strictly updates today's active candle while keeping all past candles constant
+  // Live 2-second price tick: ONLY ticks during Indian Market Hours (09:15 AM - 03:30 PM IST Mon-Fri)
   useEffect(() => {
-    if (!selectedAsset) return;
+    if (!selectedAsset || !isLiveTradingActive) return;
 
     const interval = setInterval(() => {
       const tick = (Math.random() * 2 - 1) * 0.0012;
@@ -141,7 +155,7 @@ export const MarketExplorer = () => {
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [selectedAsset?.symbol]);
+  }, [selectedAsset?.symbol, isLiveTradingActive]);
 
   const handleSelectAsset = (asset) => {
     setSelectedAsset(asset);
@@ -332,6 +346,36 @@ export const MarketExplorer = () => {
                     {selectedAsset.change >= 0 ? '▲ +' : '▼ '}
                     {selectedAsset.change.toFixed(2)}%
                   </span>
+                </div>
+
+                {/* Market Operating Hours Indicator */}
+                <div className="flex items-center gap-2 mt-1.5">
+                  {marketStatus.isOpen ? (
+                    <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                      Live Trading (09:15–15:30 IST)
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1 text-[10px] font-semibold text-slate-400 bg-slate-900 px-2.5 py-0.5 rounded-full border border-slate-700">
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                      Market Closed (09:15–15:30 IST)
+                    </span>
+                  )}
+
+                  {!marketStatus.isOpen && (
+                    <button
+                      type="button"
+                      onClick={() => setIsSimulatingHours(!isSimulatingHours)}
+                      className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg border transition-all ${
+                        isSimulatingHours
+                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                          : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                      }`}
+                      title="Test live price movement during off-hours"
+                    >
+                      {isSimulatingHours ? '⚡ Simulation Active' : 'Test Live Tick'}
+                    </button>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-3 text-xs text-slate-400 mt-2 font-mono">

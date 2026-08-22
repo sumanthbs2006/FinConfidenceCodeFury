@@ -13,6 +13,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
+import { getIndianMarketStatus } from '../utils/marketHours';
+
 const DEFAULT_INDIAN_MARKET_QUOTES = [
   { symbol: 'NIFTY 50', name: 'Nifty 50 Index', price: 24852.30, change: 0.65, type: 'index' },
   { symbol: 'SENSEX', name: 'BSE Sensex', price: 81381.15, change: 0.58, type: 'index' },
@@ -25,11 +27,22 @@ const DEFAULT_INDIAN_MARKET_QUOTES = [
 ];
 
 export const LiveMarketTicker = ({ onMarketTick }) => {
+  const [marketStatus, setMarketStatus] = useState(getIndianMarketStatus());
   const [quotes, setQuotes] = useState(DEFAULT_INDIAN_MARKET_QUOTES);
   const [loading, setLoading] = useState(false);
-  const [isAutoLive, setIsAutoLive] = useState(true);
+  const [isSimulatingTradingHours, setIsSimulatingTradingHours] = useState(false);
   const [revalueNotice, setRevalueNotice] = useState('');
   const [lastUpdated, setLastUpdated] = useState(new Date());
+
+  // Periodically check Indian market operating hours
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setMarketStatus(getIndianMarketStatus());
+    }, 10000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const isLiveActive = marketStatus.isOpen || isSimulatingTradingHours;
 
   const fetchQuotes = async () => {
     try {
@@ -48,9 +61,9 @@ export const LiveMarketTicker = ({ onMarketTick }) => {
     fetchQuotes();
   }, []);
 
-  // Real-time automatic 2-second live Indian market tick loop
+  // Real-time tick loop: ONLY runs when Indian Market is OPEN (09:15 AM - 03:30 PM IST Mon-Fri) or Simulation is active
   useEffect(() => {
-    if (!isAutoLive) return;
+    if (!isLiveActive) return;
 
     const interval = setInterval(() => {
       setQuotes((prevQuotes) => {
@@ -76,7 +89,7 @@ export const LiveMarketTicker = ({ onMarketTick }) => {
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [isAutoLive]);
+  }, [isLiveActive]);
 
   const handleManualRevalue = async () => {
     try {
@@ -110,29 +123,43 @@ export const LiveMarketTicker = ({ onMarketTick }) => {
   return (
     <div className="w-full bg-[#0E1322] border-b border-slate-800 py-2.5 px-4 sm:px-6 text-xs select-none shadow-lg z-20 relative">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
-        {/* Left: Live Status Badge & Toggle */}
+        {/* Left: Live Market Status Badge (09:15 - 15:30 IST) */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-bold text-[10px] uppercase tracking-wider shadow-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span>NSE / BSE Real-Time</span>
-          </div>
+          {marketStatus.isOpen ? (
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-bold text-[10px] uppercase tracking-wider shadow-sm"
+              title="NSE & BSE Live Trading Hours Active"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span>LIVE (09:15–15:30 IST)</span>
+            </div>
+          ) : (
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400 font-semibold text-[10px] uppercase tracking-wider"
+              title={marketStatus.statusReason}
+            >
+              <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+              <span>CLOSED • 09:15–15:30 IST</span>
+            </div>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setIsAutoLive(!isAutoLive)}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold transition-all ${
-              isAutoLive
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                : 'bg-slate-800 text-slate-400 border border-slate-700'
-            }`}
-            title="Toggle automatic 2-second market tick"
-          >
-            {isAutoLive ? <Play className="w-2.5 h-2.5 fill-current text-emerald-400" /> : <Pause className="w-2.5 h-2.5" />}
-            <span>{isAutoLive ? 'Live (2s)' : 'Paused'}</span>
-          </button>
+          {!marketStatus.isOpen && (
+            <button
+              type="button"
+              onClick={() => setIsSimulatingTradingHours(!isSimulatingTradingHours)}
+              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold transition-all border ${
+                isSimulatingTradingHours
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+              }`}
+              title="Toggle Live Simulation during off-hours"
+            >
+              {isSimulatingTradingHours ? '⚡ Simulation ON' : 'Test Live Tick'}
+            </button>
+          )}
         </div>
 
         {/* Center: Live Scrolling Ticker */}
